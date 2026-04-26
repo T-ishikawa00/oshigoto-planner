@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 const rows = [
   {
@@ -37,30 +37,31 @@ export const BenefitPlanNote = () => (
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: uiColors.surfaceSoft,
-    borderRadius: uiRadii.supportCard,
-    paddingHorizontal: uiSpacing.md,
-    paddingVertical: uiSpacing.md,
-    gap: uiSpacing.sm
+    backgroundColor: "transparent",
+    borderTopWidth: 1,
+    borderTopColor: uiColors.border,
+    paddingTop: uiSpacing.sm,
+    paddingBottom: uiSpacing.xs,
+    gap: uiSpacing.xs
   },
   title: {
-    ...uiTextStyles.helper,
+    ...uiTextStyles.note,
     color: uiColors.textSubtle,
     fontWeight: "600"
   },
   rows: {
-    gap: uiSpacing.xs
+    gap: 4
   },
   row: {
     flexDirection: "row",
-    gap: uiSpacing.sm,
+    gap: uiSpacing.xs,
     alignItems: "flex-start"
   },
   label: {
     ...uiTextStyles.note,
     color: uiColors.accentDark,
     fontWeight: "600",
-    width: 88
+    width: 86
   },
   text: {
     ...uiTextStyles.note,

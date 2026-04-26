@@ -145,7 +145,7 @@ export default function ReportScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: 18
+    gap: 16
   },
   screenTitle: {
     ...uiTextStyles.screenTitle
@@ -177,7 +177,9 @@ const styles = StyleSheet.create({
   },
   note: {
     ...uiTextStyles.note,
-    color: uiColors.textSubtle
+    color: uiColors.textSubtle,
+    marginTop: -4,
+    marginBottom: 2
   },
   list: {
     gap: 0

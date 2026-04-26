@@ -9,7 +9,7 @@ import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { SectionBlock } from "@/components/ui/SectionBlock";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
 import { BENEFIT_REWARDS } from "@/lib/constants/benefits";
-import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiTextStyles } from "@/lib/theme/tokens";
 import {
   getLocalDateString,
   isLocalDateActive,
@@ -152,7 +152,7 @@ export default function BenefitsScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: uiSpacing.sectionGap
+    gap: 18
   },
   header: {
     gap: 6
@@ -165,6 +165,6 @@ const styles = StyleSheet.create({
     color: uiColors.textSubtle
   },
   rewardList: {
-    gap: uiSpacing.sm
+    gap: 0
   }
 });

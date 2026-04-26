@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { formatCurrency } from "@/lib/formatters/currency";
-import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 type Props = {
   monthLabel: string;
@@ -21,13 +21,12 @@ export const MonthlyTotalCard = ({ monthLabel, total }: Props) => (
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: uiColors.surfaceSoft,
-    borderRadius: uiRadii.card,
-    borderWidth: 1,
-    borderColor: uiColors.border,
-    paddingHorizontal: uiSpacing.lg,
-    paddingVertical: uiSpacing.md,
-    gap: uiSpacing.xs
+    backgroundColor: "transparent",
+    borderLeftWidth: 3,
+    borderLeftColor: uiColors.accentSoft,
+    paddingLeft: uiSpacing.md,
+    paddingVertical: uiSpacing.xs,
+    gap: 3
   },
   label: {
     ...uiTextStyles.helper,
@@ -39,7 +38,9 @@ const styles = StyleSheet.create({
     color: uiColors.textMuted
   },
   value: {
-    ...uiTextStyles.metric,
+    ...uiTextStyles.metricHero,
+    fontSize: 34,
+    lineHeight: 40,
     fontWeight: "600",
     color: uiColors.text
   },
