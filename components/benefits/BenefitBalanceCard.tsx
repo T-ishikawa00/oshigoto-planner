@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 type Props = {
   balance: number;
@@ -10,19 +10,18 @@ export const BenefitBalanceCard = ({ balance }: Props) => (
   <View style={styles.container}>
     <Text style={styles.label}>応援ポイント</Text>
     <Text style={styles.balance}>{balance}pt</Text>
-    <Text style={styles.description}>アプリ内の特典に使えるポイントです</Text>
+    <Text style={styles.description}>特典に使えるポイントです</Text>
   </View>
 );
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: uiColors.surface,
-    borderWidth: 1,
-    borderColor: uiColors.borderStrong,
-    borderRadius: uiRadii.heroCard,
+    alignItems: "center",
+    backgroundColor: "transparent",
     paddingHorizontal: uiSpacing.heroPadding,
-    paddingVertical: uiSpacing.cardPadding,
-    gap: uiSpacing.xs
+    paddingTop: uiSpacing.sm,
+    paddingBottom: uiSpacing.xs,
+    gap: 4
   },
   label: {
     ...uiTextStyles.helper,
@@ -31,10 +30,12 @@ const styles = StyleSheet.create({
   },
   balance: {
     ...uiTextStyles.metricHero,
+    fontSize: 36,
+    lineHeight: 42,
     color: uiColors.text
   },
   description: {
-    ...uiTextStyles.helper,
+    ...uiTextStyles.note,
     color: uiColors.textSubtle
   }
 });
