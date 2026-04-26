@@ -1,0 +1,33 @@
+import { Stack } from "expo-router";
+
+import { uiColors } from "@/lib/theme/tokens";
+
+export default function RootLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerTitleAlign: "left",
+        headerStyle: { backgroundColor: uiColors.surface },
+        headerShadowVisible: false,
+        headerTintColor: uiColors.text,
+        headerBackTitle: "戻る"
+      }}
+    >
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="events/new" options={{ title: "イベント追加" }} />
+      <Stack.Screen name="events/[eventId]/index" options={{ title: "イベント詳細" }} />
+      <Stack.Screen name="events/[eventId]/edit" options={{ title: "イベント編集" }} />
+      <Stack.Screen name="events/[eventId]/expense/new" options={{ title: "支出追加" }} />
+      <Stack.Screen
+        name="events/[eventId]/expense/[expenseId]/edit"
+        options={{ title: "支出編集" }}
+      />
+      <Stack.Screen name="events/[eventId]/goods/new" options={{ title: "グッズ追加" }} />
+      <Stack.Screen name="events/[eventId]/goods/[goodsId]/edit" options={{ title: "グッズ編集" }} />
+      <Stack.Screen name="oshi/index" options={{ title: "推し管理" }} />
+      <Stack.Screen name="oshi/new" options={{ title: "推し追加" }} />
+      <Stack.Screen name="oshi/[oshiId]/edit" options={{ title: "推し編集" }} />
+      <Stack.Screen name="plan/index" options={{ title: "プラン" }} />
+    </Stack>
+  );
+}

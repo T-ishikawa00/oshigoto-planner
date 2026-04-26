@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "推し活管理",
+    "slug": "oshi-event-manager",
+    "scheme": "oshievent",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {},
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "推しの写真を選択するために写真ライブラリへのアクセスを使用します。"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
