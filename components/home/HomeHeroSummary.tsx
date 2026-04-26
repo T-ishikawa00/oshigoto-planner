@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { uiColors, uiRadii, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 type Props = {
   heading: string;
@@ -31,12 +31,11 @@ export const HomeHeroSummary = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: uiColors.surface,
-    borderWidth: 1,
-    borderColor: uiColors.border,
-    borderRadius: uiRadii.heroCard,
-    paddingHorizontal: 20,
-    paddingVertical: 18,
+    backgroundColor: "transparent",
+    borderLeftWidth: 3,
+    borderLeftColor: uiColors.accentSoft,
+    paddingLeft: uiSpacing.md,
+    paddingVertical: uiSpacing.xs,
     gap: 4
   },
   heading: {

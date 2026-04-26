@@ -77,15 +77,16 @@ const Avatar = ({ photoUri, name, size }: AvatarProps) => {
 
 const styles = StyleSheet.create({
   strongContainer: {
-    borderWidth: 1,
-    borderColor: uiColors.border,
-    borderRadius: uiRadii.card,
-    backgroundColor: uiColors.surface,
-    paddingHorizontal: uiSpacing.md,
-    paddingVertical: uiSpacing.md,
+    alignItems: "flex-start",
+    backgroundColor: "transparent",
+    borderLeftWidth: 3,
+    borderLeftColor: uiColors.accentSoft,
+    paddingLeft: uiSpacing.md,
+    paddingVertical: uiSpacing.xs,
     gap: uiSpacing.sm
   },
   strongLeft: {
+    alignSelf: "stretch",
     flexDirection: "row",
     alignItems: "center",
     gap: uiSpacing.sm
@@ -100,7 +101,9 @@ const styles = StyleSheet.create({
     fontWeight: "600"
   },
   strongName: {
-    ...uiTextStyles.bodyStrong
+    ...uiTextStyles.bodyStrong,
+    fontSize: 18,
+    lineHeight: 24
   },
   strongNote: {
     ...uiTextStyles.note,
