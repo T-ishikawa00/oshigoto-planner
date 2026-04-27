@@ -1,12 +1,12 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import Purchases, {
-  type CustomerInfo,
-  type CustomerInfoUpdateListener,
-  type PurchasesEntitlementInfo,
-  type PurchasesOffering,
-  type PurchasesOfferings,
-  type PurchasesPackage
+import type {
+  CustomerInfo,
+  CustomerInfoUpdateListener,
+  PurchasesEntitlementInfo,
+  PurchasesOffering,
+  PurchasesOfferings,
+  PurchasesPackage
 } from "react-native-purchases";
 
 import {
@@ -15,6 +15,7 @@ import {
   REVENUECAT_PACKAGES,
   type RevenueCatPackageId
 } from "@/lib/constants/iap-products";
+import { ENABLE_REVENUECAT } from "@/lib/constants/release-mode";
 import type {
   PlanCustomerSnapshot,
   PlanEntitlementPeriodType,
@@ -25,9 +26,17 @@ import type {
   PlanPackageSnapshot
 } from "@/types/plan";
 
+declare const process: {
+  env?: {
+    EXPO_PUBLIC_REVENUECAT_IOS_API_KEY?: string;
+  };
+};
+
 type RevenueCatInitializationReason =
   | "configured"
   | "already_configured"
+  | "disabled"
+  | "expo_go"
   | "missing_ios_api_key"
   | "unsupported_platform";
 
@@ -60,12 +69,38 @@ export class RevenueCatNotConfiguredError extends Error {
 }
 
 let hasConfiguredPurchases = false;
+let loadedPurchases: (typeof import("react-native-purchases"))["default"] | null = null;
+let purchasesModulePromise: Promise<typeof import("react-native-purchases")> | null = null;
 
 const getNow = () => new Date().toISOString();
 
+const isExpoGo = (): boolean =>
+  Constants.appOwnership === "expo" || Constants.executionEnvironment === "storeClient";
+
+const canLoadRevenueCatSdk = (): boolean =>
+  ENABLE_REVENUECAT && Platform.OS === "ios" && !isExpoGo();
+
+const loadPurchases = async (): Promise<
+  (typeof import("react-native-purchases"))["default"] | null
+> => {
+  if (!canLoadRevenueCatSdk()) {
+    return null;
+  }
+
+  purchasesModulePromise ??= import("react-native-purchases");
+  const purchasesModule = await purchasesModulePromise;
+  loadedPurchases = purchasesModule.default;
+  return loadedPurchases;
+};
+
 const getRevenueCatIosApiKey = (): string => {
   const maybeApiKey = Constants.expoConfig?.extra?.revenueCatIosApiKey;
-  return typeof maybeApiKey === "string" ? maybeApiKey.trim() : "";
+  if (typeof maybeApiKey === "string" && maybeApiKey.trim()) {
+    return maybeApiKey.trim();
+  }
+  const envApiKey =
+    typeof process !== "undefined" ? process.env?.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY : undefined;
+  return envApiKey?.trim() ?? "";
 };
 
 const toPlanPeriodType = (periodType?: string): PlanEntitlementPeriodType => {
@@ -154,10 +189,10 @@ const toPlanPackageIdentifier = (sdkPackage: PurchasesPackage): RevenueCatPackag
   if (sdkPackage.identifier === REVENUECAT_PACKAGES.lifetime) {
     return REVENUECAT_PACKAGES.lifetime;
   }
-  if (sdkPackage.packageType === Purchases.PACKAGE_TYPE.MONTHLY) {
+  if (sdkPackage.packageType === "MONTHLY") {
     return REVENUECAT_PACKAGES.monthly;
   }
-  if (sdkPackage.packageType === Purchases.PACKAGE_TYPE.LIFETIME) {
+  if (sdkPackage.packageType === "LIFETIME") {
     return REVENUECAT_PACKAGES.lifetime;
   }
   return null;
@@ -204,12 +239,11 @@ export const toPlanOfferingsSnapshot = (
 });
 
 export const initializeRevenueCat = async (): Promise<RevenueCatInitializationResult> => {
-  if (hasConfiguredPurchases || (await Purchases.isConfigured())) {
-    hasConfiguredPurchases = true;
+  if (!ENABLE_REVENUECAT) {
     return {
       isInitialized: true,
-      isConfigured: true,
-      reason: "already_configured"
+      isConfigured: false,
+      reason: "disabled"
     };
   }
 
@@ -218,6 +252,32 @@ export const initializeRevenueCat = async (): Promise<RevenueCatInitializationRe
       isInitialized: true,
       isConfigured: false,
       reason: "unsupported_platform"
+    };
+  }
+
+  if (isExpoGo()) {
+    return {
+      isInitialized: true,
+      isConfigured: false,
+      reason: "expo_go"
+    };
+  }
+
+  const purchases = await loadPurchases();
+  if (!purchases) {
+    return {
+      isInitialized: true,
+      isConfigured: false,
+      reason: "disabled"
+    };
+  }
+
+  if (hasConfiguredPurchases || (await purchases.isConfigured())) {
+    hasConfiguredPurchases = true;
+    return {
+      isInitialized: true,
+      isConfigured: true,
+      reason: "already_configured"
     };
   }
 
@@ -231,9 +291,9 @@ export const initializeRevenueCat = async (): Promise<RevenueCatInitializationRe
   }
 
   if (__DEV__) {
-    await Purchases.setLogLevel(Purchases.LOG_LEVEL.DEBUG);
+    await purchases.setLogLevel(purchases.LOG_LEVEL.DEBUG);
   }
-  Purchases.configure({ apiKey: iosApiKey });
+  purchases.configure({ apiKey: iosApiKey });
   hasConfiguredPurchases = true;
 
   return {
@@ -249,7 +309,12 @@ export const fetchCustomerInfo = async (): Promise<PlanCustomerSnapshot> => {
     return createFreeCustomerSnapshot({ isStale: true });
   }
 
-  return toPlanCustomerSnapshot(await Purchases.getCustomerInfo());
+  const purchases = await loadPurchases();
+  if (!purchases) {
+    return createFreeCustomerSnapshot({ isStale: true });
+  }
+
+  return toPlanCustomerSnapshot(await purchases.getCustomerInfo());
 };
 
 export const fetchOfferings = async (): Promise<PlanOfferingsSnapshot> => {
@@ -262,18 +327,33 @@ export const fetchOfferings = async (): Promise<PlanOfferingsSnapshot> => {
     };
   }
 
-  return toPlanOfferingsSnapshot(await Purchases.getOfferings());
+  const purchases = await loadPurchases();
+  if (!purchases) {
+    return {
+      current: null,
+      all: [],
+      lastFetchedAt: getNow()
+    };
+  }
+
+  return toPlanOfferingsSnapshot(await purchases.getOfferings());
 };
 
 export const addCustomerInfoUpdateListener = (
   listener: RevenueCatCustomerInfoSnapshotListener
 ): RevenueCatCustomerInfoListenerHandle => {
+  if (!ENABLE_REVENUECAT || !loadedPurchases) {
+    return {
+      remove: () => false
+    };
+  }
+
   const sdkListener: CustomerInfoUpdateListener = (customerInfo) => {
     listener(toPlanCustomerSnapshot(customerInfo));
   };
-  Purchases.addCustomerInfoUpdateListener(sdkListener);
+  loadedPurchases.addCustomerInfoUpdateListener(sdkListener);
   return {
-    remove: () => Purchases.removeCustomerInfoUpdateListener(sdkListener)
+    remove: () => loadedPurchases?.removeCustomerInfoUpdateListener(sdkListener) ?? false
   };
 };
 
