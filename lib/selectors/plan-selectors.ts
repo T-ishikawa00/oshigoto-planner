@@ -1,9 +1,21 @@
 import type { PlanState, PremiumStatus } from "@/types/domain";
-import type { EffectivePlan } from "@/types/plan";
+import type { EffectivePlan, PlanCustomerSnapshot } from "@/types/plan";
 
 const PREMIUM_ACTIVE_STATUSES: PremiumStatus[] = ["trialing", "active", "grace"];
 
-export const getEffectivePlan = (planState: PlanState): EffectivePlan => {
+export const getEffectivePlanFromCustomerSnapshot = (
+  customerSnapshot?: PlanCustomerSnapshot | null
+): EffectivePlan => {
+  if (customerSnapshot?.proEntitlement?.isActive === true) {
+    return "pro";
+  }
+  if (customerSnapshot?.premiumEntitlement?.isActive === true) {
+    return "premium";
+  }
+  return "free";
+};
+
+export const getEffectivePlanFromPlanState = (planState: PlanState): EffectivePlan => {
   if (planState.hasProLifetime) {
     return "pro";
   }
@@ -13,5 +25,17 @@ export const getEffectivePlan = (planState: PlanState): EffectivePlan => {
   return "free";
 };
 
-export const isAdsRemoved = (planState: PlanState): boolean =>
-  getEffectivePlan(planState) !== "free";
+export const getEffectivePlan = (
+  planState: PlanState,
+  customerSnapshot?: PlanCustomerSnapshot | null
+): EffectivePlan => {
+  if (customerSnapshot) {
+    return getEffectivePlanFromCustomerSnapshot(customerSnapshot);
+  }
+  return getEffectivePlanFromPlanState(planState);
+};
+
+export const isAdsRemoved = (
+  planState: PlanState,
+  customerSnapshot?: PlanCustomerSnapshot | null
+): boolean => getEffectivePlan(planState, customerSnapshot) !== "free";

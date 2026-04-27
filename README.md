@@ -157,6 +157,13 @@ npm run lint
 npm run typecheck
 ```
 
+## RevenueCat / development build note
+
+- IAP checks require a development build.
+- Expo Go cannot verify real in-app purchases.
+- Use only the RevenueCat Public API key in `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`.
+- Never commit RevenueCat Secret API keys.
+
 ## 注意事項
 
 - App Store 提出前です

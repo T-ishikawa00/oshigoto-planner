@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 
+import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { uiColors } from "@/lib/theme/tokens";
 
 export default function RootLayout() {
@@ -27,7 +28,10 @@ export default function RootLayout() {
       <Stack.Screen name="oshi/index" options={{ title: "推し管理" }} />
       <Stack.Screen name="oshi/new" options={{ title: "推し追加" }} />
       <Stack.Screen name="oshi/[oshiId]/edit" options={{ title: "推し編集" }} />
-      <Stack.Screen name="plan/index" options={{ title: "プラン" }} />
+      <Stack.Screen
+        name="plan/index"
+        options={{ title: SHOW_MONETIZATION_FEATURES ? "プラン" : "利用状況" }}
+      />
     </Stack>
   );
 }

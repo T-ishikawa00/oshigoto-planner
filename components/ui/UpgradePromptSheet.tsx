@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { UPGRADE_REASON_LABELS } from "@/lib/constants/display-labels";
+import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 import type { UpgradeReason } from "@/types/ui";
 
@@ -12,10 +13,33 @@ type Props = {
   onClose: () => void;
 };
 
+const RELEASE_LIMIT_REASON_LABELS: Record<Exclude<UpgradeReason, null>, string> = {
+  oshi_limit: "現在登録できる推しの上限に達しています。",
+  event_limit: "現在登録できるイベントの上限に達しています。"
+};
+
 export const UpgradePromptSheet = ({ visible, reason, onClose }: Props) => {
   const message = reason
-    ? UPGRADE_REASON_LABELS[reason]
-    : "この操作はアップグレードで利用できます。";
+    ? SHOW_MONETIZATION_FEATURES
+      ? UPGRADE_REASON_LABELS[reason]
+      : RELEASE_LIMIT_REASON_LABELS[reason]
+    : "この操作は現在利用できません。";
+
+  if (!SHOW_MONETIZATION_FEATURES) {
+    return (
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+        <View style={styles.backdrop}>
+          <View style={styles.sheet}>
+            <Text style={styles.title}>登録上限に達しました</Text>
+            <Text style={styles.description}>{message}</Text>
+            <View style={styles.actions}>
+              <AppButton title="閉じる" variant="tertiary" onPress={onClose} />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  }
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

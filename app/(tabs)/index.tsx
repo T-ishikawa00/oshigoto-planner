@@ -13,6 +13,7 @@ import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { useCurrentOshi } from "@/hooks/use-current-oshi";
 import { useHomeSummary } from "@/hooks/use-home-summary";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
+import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { formatCurrency } from "@/lib/formatters/currency";
 import { toISODateString } from "@/lib/formatters/date";
 import { selectDefaultEventForOshi } from "@/lib/selectors/event-selectors";
@@ -185,7 +186,7 @@ export default function HomeScreen() {
         ]}
       />
 
-      {!adsRemoved ? <FreePlanBannerAd /> : null}
+      {SHOW_MONETIZATION_FEATURES && !adsRemoved ? <FreePlanBannerAd /> : null}
     </ScreenContainer>
   );
 }

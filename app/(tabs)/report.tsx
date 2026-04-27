@@ -13,6 +13,7 @@ import { FirstStepGuideCard } from "@/components/ui/FirstStepGuideCard";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { useCurrentOshi } from "@/hooks/use-current-oshi";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
+import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { formatCurrency } from "@/lib/formatters/currency";
 import {
   selectMonthlyCategoryBreakdown,
@@ -138,7 +139,7 @@ export default function ReportScreen() {
         )}
       </ReportSectionList>
 
-      {!adsRemoved ? <FreePlanBannerAd /> : null}
+      {SHOW_MONETIZATION_FEATURES && !adsRemoved ? <FreePlanBannerAd /> : null}
     </ScreenContainer>
   );
 }

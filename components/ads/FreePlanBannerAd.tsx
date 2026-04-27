@@ -4,8 +4,8 @@ import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 export const FreePlanBannerAd = () => (
   <View style={styles.container}>
-    <Text style={styles.title}>広告表示（テスト）</Text>
-    <Text style={styles.description}>Pro / Premium で非表示にできます</Text>
+    <Text style={styles.title}>広告枠</Text>
+    <Text style={styles.description}>設定に応じて表示されます</Text>
   </View>
 );
 

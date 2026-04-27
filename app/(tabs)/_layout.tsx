@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
+import { ENABLE_BENEFITS_TAB } from "@/lib/constants/release-mode";
 import { uiColors } from "@/lib/theme/tokens";
 
 const tabIcons = {
@@ -56,7 +57,10 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: "ホーム" }} />
       <Tabs.Screen name="events" options={{ title: "カレンダー" }} />
       <Tabs.Screen name="report" options={{ title: "レポート" }} />
-      <Tabs.Screen name="benefits" options={{ title: "特典" }} />
+      <Tabs.Screen
+        name="benefits"
+        options={ENABLE_BENEFITS_TAB ? { title: "特典" } : { href: null }}
+      />
       <Tabs.Screen name="settings" options={{ title: "設定" }} />
     </Tabs>
   );

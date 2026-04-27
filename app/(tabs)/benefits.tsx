@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Redirect } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 
 import { AdWatchMockCard } from "@/components/benefits/AdWatchMockCard";
@@ -9,6 +10,7 @@ import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { SectionBlock } from "@/components/ui/SectionBlock";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
 import { BENEFIT_REWARDS } from "@/lib/constants/benefits";
+import { ENABLE_BENEFITS_TAB } from "@/lib/constants/release-mode";
 import { uiColors, uiTextStyles } from "@/lib/theme/tokens";
 import {
   getLocalDateString,
@@ -26,6 +28,14 @@ const getActiveUntilText = (untilDate: string | undefined) =>
   untilDate ? `${untilDate}まで有効中です` : "有効中です";
 
 export default function BenefitsScreen() {
+  if (!ENABLE_BENEFITS_TAB) {
+    return <Redirect href="/" />;
+  }
+
+  return <BenefitsContent />;
+}
+
+function BenefitsContent() {
   const {
     supportPointBalance,
     todayAdWatchCount,

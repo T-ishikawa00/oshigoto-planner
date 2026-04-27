@@ -22,6 +22,7 @@ import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { UpgradePromptSheet } from "@/components/ui/UpgradePromptSheet";
 import { useCurrentOshi } from "@/hooks/use-current-oshi";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
+import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { toISODateString } from "@/lib/formatters/date";
 import { uiTextStyles } from "@/lib/theme/tokens";
 import { useEventStore } from "@/store/event-store";
@@ -152,7 +153,7 @@ export default function EventsListScreen() {
         onPressRow={(route) => router.push(route as never)}
       />
 
-      {!adsRemoved ? <FreePlanBannerAd /> : null}
+      {SHOW_MONETIZATION_FEATURES && !adsRemoved ? <FreePlanBannerAd /> : null}
 
       <UpgradePromptSheet
         visible={upgradePrompt.isVisible}
