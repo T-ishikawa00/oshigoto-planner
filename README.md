@@ -166,6 +166,22 @@ npm run typecheck
 - Use only the RevenueCat Public API key in `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`.
 - Never commit RevenueCat Secret API keys.
 
+## 公開ドキュメント
+
+GitHub Pagesで `docs` ディレクトリを公開し、App Store Connectに公開URLを設定します。公開URLはGitHub Pages有効化後に確認します。
+
+- プライバシーポリシー: `docs/privacy-policy.html`
+- 利用規約: `docs/terms.html`
+- サポート: `docs/support.html`
+- ドキュメント一覧: `docs/index.html`
+
+想定URL:
+
+- Privacy Policy URL: `https://t-ishikawa00.github.io/oshikatsu-manager/privacy-policy.html`
+- Support URL: `https://t-ishikawa00.github.io/oshikatsu-manager/support.html`
+
+内部メモは `docs/internal/` に分離し、公開導線に混ぜません。
+
 ## App Store 提出候補版設定
 
 - 表示名: 推しごと手帳
@@ -174,6 +190,7 @@ npm run typecheck
 - iOS bundle identifier: `com.ojip.oshikatsumanager`
 - アプリ version: `1.0.0`
 - iOS build number: `1`
+- iOS tablet support: `false`
 - 静的な Expo メタデータは `app.json` で管理します。
 - `app.config.ts` は public runtime config を `extra.revenueCatIosApiKey` へ注入する用途に限定します。
 - `.env` は Git 管理しません。`.env.example` は RevenueCat Public API key のプレースホルダーとして維持します。
