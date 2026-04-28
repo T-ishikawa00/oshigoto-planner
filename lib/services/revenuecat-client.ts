@@ -10,6 +10,7 @@ import type {
 } from "react-native-purchases";
 
 import {
+  IAP_PRODUCT_IDS,
   REVENUECAT_ENTITLEMENTS,
   REVENUECAT_OFFERINGS,
   REVENUECAT_PACKAGES,
@@ -65,6 +66,15 @@ export class RevenueCatNotConfiguredError extends Error {
   constructor(operation: string) {
     super(`RevenueCat is not configured for ${operation}.`);
     this.name = "RevenueCatNotConfiguredError";
+  }
+}
+
+export class RevenueCatPackageUnavailableError extends Error {
+  code = "revenuecat_package_unavailable" as const;
+
+  constructor(packageIdentifier: RevenueCatPackageId) {
+    super(`RevenueCat package is unavailable: ${packageIdentifier}.`);
+    this.name = "RevenueCatPackageUnavailableError";
   }
 }
 
@@ -195,7 +205,56 @@ const toPlanPackageIdentifier = (sdkPackage: PurchasesPackage): RevenueCatPackag
   if (sdkPackage.packageType === "LIFETIME") {
     return REVENUECAT_PACKAGES.lifetime;
   }
+  if (sdkPackage.product.identifier === IAP_PRODUCT_IDS.premiumMonthly) {
+    return REVENUECAT_PACKAGES.monthly;
+  }
+  if (sdkPackage.product.identifier === IAP_PRODUCT_IDS.proLifetime) {
+    return REVENUECAT_PACKAGES.lifetime;
+  }
   return null;
+};
+
+const getConfiguredPurchases = async (
+  operation: string
+): Promise<(typeof import("react-native-purchases"))["default"]> => {
+  const initialization = await initializeRevenueCat();
+  if (!initialization.isConfigured) {
+    throw new RevenueCatNotConfiguredError(`${operation}:${initialization.reason}`);
+  }
+
+  const purchases = await loadPurchases();
+  if (!purchases) {
+    throw new RevenueCatNotConfiguredError(operation);
+  }
+
+  return purchases;
+};
+
+const getPurchaseOffering = (
+  offerings: PurchasesOfferings,
+  input: RevenueCatPurchaseInput
+): PurchasesOffering | null => {
+  if (input.offeringIdentifier) {
+    return offerings.all[input.offeringIdentifier] ?? null;
+  }
+
+  return offerings.current ?? offerings.all[REVENUECAT_OFFERINGS.default] ?? null;
+};
+
+const findPurchasePackage = (
+  offerings: PurchasesOfferings,
+  input: RevenueCatPurchaseInput
+): PurchasesPackage | null => {
+  const offering = getPurchaseOffering(offerings, input);
+  if (!offering) {
+    return null;
+  }
+
+  return (
+    offering.availablePackages.find(
+      (sdkPackage) => toPlanPackageIdentifier(sdkPackage) === input.packageIdentifier
+    ) ?? null
+  );
 };
 
 const toPlanPackageSnapshot = (sdkPackage: PurchasesPackage): PlanPackageSnapshot | null => {
@@ -358,11 +417,20 @@ export const addCustomerInfoUpdateListener = (
 };
 
 export const purchasePackage = async (
-  _input: RevenueCatPurchaseInput
+  input: RevenueCatPurchaseInput
 ): Promise<PlanCustomerSnapshot> => {
-  throw new RevenueCatNotConfiguredError("purchasePackage");
+  const purchases = await getConfiguredPurchases("purchasePackage");
+  const sdkPackage = findPurchasePackage(await purchases.getOfferings(), input);
+
+  if (!sdkPackage) {
+    throw new RevenueCatPackageUnavailableError(input.packageIdentifier);
+  }
+
+  const purchaseResult = await purchases.purchasePackage(sdkPackage);
+  return toPlanCustomerSnapshot(purchaseResult.customerInfo);
 };
 
 export const restorePurchases = async (): Promise<PlanCustomerSnapshot> => {
-  throw new RevenueCatNotConfiguredError("restorePurchases");
+  const purchases = await getConfiguredPurchases("restorePurchases");
+  return toPlanCustomerSnapshot(await purchases.restorePurchases());
 };
