@@ -19,7 +19,7 @@ import { usePlanStore } from "@/store/plan-store";
 export default function SettingsScreen() {
   const planState = usePlanStore((state) => state.planState);
   const { effectivePlan, adsRemoved } = usePlanEntitlements();
-  const version = Constants.expoConfig?.version ?? "0.1.0";
+  const version = Constants.expoConfig?.version ?? "1.0.0";
   const currentPlanLabel = PLAN_LABELS[effectivePlan];
   const currentStatusLabel = PREMIUM_STATUS_LABELS[planState.premiumStatus];
 
@@ -81,7 +81,7 @@ export default function SettingsScreen() {
           label="このアプリについて"
           onPress={() =>
             Alert.alert(
-              "おしかつマネージャー",
+              "推しごと手帳",
               "推し活の予定、支出、グッズを端末内で管理するアプリです。"
             )
           }

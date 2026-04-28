@@ -1,6 +1,6 @@
 {
-  "name": "oshi-event-manager",
-  "version": "0.1.0",
+  "name": "oshikatsu-manager",
+  "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -13,11 +13,11 @@
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
-    "expo": "~54.0.33",
+    "expo": "~54.0.34",
     "expo-constants": "~18.0.13",
-    "expo-dev-client": "~6.0.20",
-    "expo-image-picker": "~17.0.8",
-    "expo-linking": "~8.0.11",
+    "expo-dev-client": "~6.0.21",
+    "expo-image-picker": "~17.0.11",
+    "expo-linking": "~8.0.12",
     "expo-router": "~6.0.23",
     "expo-status-bar": "~3.0.9",
     "react": "19.1.0",

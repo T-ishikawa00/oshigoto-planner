@@ -1,8 +1,10 @@
-# おしかつマネージャー
+# 推しごと手帳
 
 推し活の予定、支出、グッズ、レポート、特典をまとめて管理する個人開発アプリです。
 
-現在は **v4 完了段階** です。App Store 提出前であり、公開版ではありません。
+サブタイトル案: 推し活の予定・支出・グッズをひとつに
+
+現在は **v5-5 App Store 提出候補版設定整理段階** です。App Store 提出前であり、公開版ではありません。
 
 ## 現在地
 
@@ -10,7 +12,7 @@
 - v2 完了
 - v3 完了
 - v4 完了
-- 次は v5 で提出候補版に向けた整理予定
+- v5-5 App Store 提出候補版設定整理
 
 ## 開発ロードマップ
 
@@ -163,6 +165,21 @@ npm run typecheck
 - Expo Go cannot verify real in-app purchases.
 - Use only the RevenueCat Public API key in `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`.
 - Never commit RevenueCat Secret API keys.
+
+## App Store 提出候補版設定
+
+- 表示名: 推しごと手帳
+- 開発用ID / slug: `oshikatsu-manager`
+- scheme: `oshikatsumanager`
+- iOS bundle identifier: `com.ojip.oshikatsumanager`
+- アプリ version: `1.0.0`
+- iOS build number: `1`
+- 静的な Expo メタデータは `app.json` で管理します。
+- `app.config.ts` は public runtime config を `extra.revenueCatIosApiKey` へ注入する用途に限定します。
+- `.env` は Git 管理しません。`.env.example` は RevenueCat Public API key のプレースホルダーとして維持します。
+- `expo-image-picker` は写真ライブラリ利用に限定します。カメラとマイクの権限は明示的に無効化しています。
+- App icon は `assets/icon.png`、splash image は `assets/splash.png` を使用します。
+- splash background color は `#0B0B0C` です。
 
 ## 注意事項
 
