@@ -84,6 +84,36 @@ let purchasesModulePromise: Promise<typeof import("react-native-purchases")> | n
 
 const getNow = () => new Date().toISOString();
 
+const getProcessRevenueCatIosApiKey = (): string =>
+  (typeof process !== "undefined"
+    ? process.env?.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY
+    : undefined
+  )?.trim() ?? "";
+
+const getRuntimeRevenueCatIosApiKey = (): string => {
+  const maybeApiKey = Constants.expoConfig?.extra?.revenueCatIosApiKey;
+  return typeof maybeApiKey === "string" ? maybeApiKey.trim() : "";
+};
+
+const toErrorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : "Unknown RevenueCat error.";
+
+const logRevenueCatIssue = (
+  code: string,
+  message: string,
+  details: Record<string, unknown> = {}
+) => {
+  console.error(`[RevenueCat:${code}] ${message}`, {
+    enableRevenueCat: ENABLE_REVENUECAT,
+    platform: Platform.OS,
+    appOwnership: Constants.appOwnership ?? "unknown",
+    executionEnvironment: Constants.executionEnvironment ?? "unknown",
+    hasRuntimeIosApiKey: Boolean(getRuntimeRevenueCatIosApiKey()),
+    hasProcessIosApiKey: Boolean(getProcessRevenueCatIosApiKey()),
+    ...details
+  });
+};
+
 const isExpoGo = (): boolean =>
   Constants.appOwnership === "expo" || Constants.executionEnvironment === "storeClient";
 
@@ -104,13 +134,11 @@ const loadPurchases = async (): Promise<
 };
 
 const getRevenueCatIosApiKey = (): string => {
-  const maybeApiKey = Constants.expoConfig?.extra?.revenueCatIosApiKey;
-  if (typeof maybeApiKey === "string" && maybeApiKey.trim()) {
-    return maybeApiKey.trim();
+  const runtimeApiKey = getRuntimeRevenueCatIosApiKey();
+  if (runtimeApiKey) {
+    return runtimeApiKey;
   }
-  const envApiKey =
-    typeof process !== "undefined" ? process.env?.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY : undefined;
-  return envApiKey?.trim() ?? "";
+  return getProcessRevenueCatIosApiKey();
 };
 
 const toPlanPeriodType = (periodType?: string): PlanEntitlementPeriodType => {
@@ -297,8 +325,25 @@ export const toPlanOfferingsSnapshot = (
   lastFetchedAt: getNow()
 });
 
+const toOfferingDiagnostics = (offerings: PurchasesOfferings): Record<string, unknown> => ({
+  currentOfferingIdentifier: offerings.current?.identifier ?? null,
+  offeringIdentifiers: Object.keys(offerings.all),
+  availablePackages: Object.values(offerings.all).flatMap((offering) =>
+    offering.availablePackages.map((sdkPackage) => ({
+      offeringIdentifier: offering.identifier,
+      packageIdentifier: sdkPackage.identifier,
+      productIdentifier: sdkPackage.product.identifier,
+      packageType: sdkPackage.packageType
+    }))
+  )
+});
+
 export const initializeRevenueCat = async (): Promise<RevenueCatInitializationResult> => {
   if (!ENABLE_REVENUECAT) {
+    logRevenueCatIssue(
+      "disabled",
+      "RevenueCat is disabled. App Store archive builds must keep EXPO_PUBLIC_ENABLE_REVENUECAT=true."
+    );
     return {
       isInitialized: true,
       isConfigured: false,
@@ -342,6 +387,10 @@ export const initializeRevenueCat = async (): Promise<RevenueCatInitializationRe
 
   const iosApiKey = getRevenueCatIosApiKey();
   if (!iosApiKey) {
+    logRevenueCatIssue(
+      "missing_ios_api_key",
+      "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY is missing, so App Store products cannot be loaded."
+    );
     return {
       isInitialized: true,
       isConfigured: false,
@@ -395,7 +444,25 @@ export const fetchOfferings = async (): Promise<PlanOfferingsSnapshot> => {
     };
   }
 
-  return toPlanOfferingsSnapshot(await purchases.getOfferings());
+  try {
+    const sdkOfferings = await purchases.getOfferings();
+    const offeringsSnapshot = toPlanOfferingsSnapshot(sdkOfferings);
+
+    if (!offeringsSnapshot.current || offeringsSnapshot.current.packages.length === 0) {
+      logRevenueCatIssue(
+        "offerings_empty",
+        "RevenueCat returned no packages for the configured offering.",
+        toOfferingDiagnostics(sdkOfferings)
+      );
+    }
+
+    return offeringsSnapshot;
+  } catch (caughtError) {
+    logRevenueCatIssue("offerings_fetch_failed", "RevenueCat getOfferings failed.", {
+      errorMessage: toErrorMessage(caughtError)
+    });
+    throw caughtError;
+  }
 };
 
 export const addCustomerInfoUpdateListener = (
@@ -420,9 +487,15 @@ export const purchasePackage = async (
   input: RevenueCatPurchaseInput
 ): Promise<PlanCustomerSnapshot> => {
   const purchases = await getConfiguredPurchases("purchasePackage");
-  const sdkPackage = findPurchasePackage(await purchases.getOfferings(), input);
+  const sdkOfferings = await purchases.getOfferings();
+  const sdkPackage = findPurchasePackage(sdkOfferings, input);
 
   if (!sdkPackage) {
+    logRevenueCatIssue("package_unavailable", "Requested RevenueCat package is unavailable.", {
+      requestedPackageIdentifier: input.packageIdentifier,
+      requestedOfferingIdentifier: input.offeringIdentifier ?? null,
+      ...toOfferingDiagnostics(sdkOfferings)
+    });
     throw new RevenueCatPackageUnavailableError(input.packageIdentifier);
   }
 

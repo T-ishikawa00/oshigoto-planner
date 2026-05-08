@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ojip.oshikatsumanager",
-      "buildNumber": "1"
+      "buildNumber": "2"
     },
     "android": {},
     "plugins": [
