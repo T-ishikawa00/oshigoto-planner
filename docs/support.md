@@ -46,4 +46,4 @@
 ## 関連ページ
 
 - [プライバシーポリシー](privacy-policy.html)
-- [利用規約](terms.html)
+- [利用規約（Apple標準EULA）](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)
