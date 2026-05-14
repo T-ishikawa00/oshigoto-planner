@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { Redirect } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 
-import { AdWatchMockCard } from "@/components/benefits/AdWatchMockCard";
 import { BenefitBalanceCard } from "@/components/benefits/BenefitBalanceCard";
 import { BenefitExchangeCard } from "@/components/benefits/BenefitExchangeCard";
 import { BenefitPlanNote } from "@/components/benefits/BenefitPlanNote";
+import { RewardedAdPointCard } from "@/components/benefits/RewardedAdPointCard";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { SectionBlock } from "@/components/ui/SectionBlock";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
@@ -97,7 +97,7 @@ function BenefitsContent() {
     };
   };
 
-  const handleReceiveAdWatchPoints = () => {
+  const handleEarnRewardedAdPoints = () => {
     const received = receiveAdWatchPoints();
 
     if (received) {
@@ -112,7 +112,7 @@ function BenefitsContent() {
     const exchanged = exchangeReward(reward);
 
     if (exchanged) {
-      Alert.alert("交換しました", `${reward.title}を特典タブ内の仮状態に反映しました。`);
+      Alert.alert("交換しました", `${reward.title}を反映しました。`);
       return;
     }
 
@@ -129,10 +129,12 @@ function BenefitsContent() {
       </View>
 
       <BenefitBalanceCard balance={supportPointBalance} />
-      <AdWatchMockCard
-        todayAdWatchCount={todayAdWatchCount}
-        onReceive={handleReceiveAdWatchPoints}
-      />
+      {effectivePlan === "free" ? (
+        <RewardedAdPointCard
+          todayAdWatchCount={todayAdWatchCount}
+          onEarnedReward={handleEarnRewardedAdPoints}
+        />
+      ) : null}
 
       <SectionBlock
         title="交換先"

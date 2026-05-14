@@ -11,7 +11,7 @@ type Props = {
 };
 
 const shortDescriptions: Record<BenefitReward["key"], string> = {
-  ad_free_day: "広告なしの体験を1日だけ試せます",
+  ad_free_day: "広告を1日だけ非表示にします",
   paid_feature_pass_7_days: "有料機能を7日間試せます",
   paid_feature_pass_30_days: "有料機能を30日間試せます"
 };

@@ -1,30 +1,45 @@
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useRewardedSupportPointAd } from "@/hooks/use-rewarded-support-point-ad";
 import { AD_WATCH_POINT_AMOUNT, DAILY_AD_WATCH_LIMIT } from "@/lib/constants/benefits";
 import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 type Props = {
   todayAdWatchCount: number;
-  onReceive: () => void;
+  onEarnedReward: () => void;
 };
 
-export const AdWatchMockCard = ({ todayAdWatchCount, onReceive }: Props) => {
+export const RewardedAdPointCard = ({ todayAdWatchCount, onEarnedReward }: Props) => {
   const remainingCount = Math.max(DAILY_AD_WATCH_LIMIT - todayAdWatchCount, 0);
   const reachedLimit = remainingCount <= 0;
+  const rewardedAd = useRewardedSupportPointAd({
+    enabled: !reachedLimit,
+    onEarnedReward
+  });
+
+  if (!reachedLimit && !rewardedAd.isReady) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
       <Pressable
-        onPress={onReceive}
-        disabled={reachedLimit}
+        onPress={() => {
+          if (!rewardedAd.show()) {
+            Alert.alert("広告を準備中です", "時間をおいてもう一度お試しください。");
+          }
+        }}
+        disabled={reachedLimit || !rewardedAd.isReady}
         style={({ pressed }) => [
           styles.cta,
-          reachedLimit && styles.ctaDisabled,
-          pressed && !reachedLimit && styles.ctaPressed
+          (reachedLimit || !rewardedAd.isReady) && styles.ctaDisabled,
+          pressed && !reachedLimit && rewardedAd.isReady && styles.ctaPressed
         ]}
       >
-        <Text style={[styles.ctaSmall, reachedLimit && styles.ctaTextDisabled]}>広告を見て</Text>
-        <Text style={[styles.ctaText, reachedLimit && styles.ctaTextDisabled]}>
+        <Text style={[styles.ctaSmall, (reachedLimit || !rewardedAd.isReady) && styles.ctaTextDisabled]}>
+          広告を見て
+        </Text>
+        <Text style={[styles.ctaText, (reachedLimit || !rewardedAd.isReady) && styles.ctaTextDisabled]}>
           {reachedLimit ? "本日の上限に達しました" : "応援ポイントを受け取る"}
         </Text>
       </Pressable>
@@ -49,7 +64,7 @@ export const AdWatchMockCard = ({ todayAdWatchCount, onReceive }: Props) => {
         onPress={() => {
           Alert.alert(
             "応援ポイントについて",
-            "広告視聴や特典交換に使うアプリ内ポイントです。PremiumやProとは別の一時的な特典として扱います。"
+            "広告視聴やアプリ内特典に使うポイントです。現金、外部ギフト券、他ユーザーへの譲渡には使えません。"
           );
         }}
         style={({ pressed }) => [styles.helpLink, pressed && styles.helpPressed]}

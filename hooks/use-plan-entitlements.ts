@@ -9,6 +9,11 @@ import {
 import { useEventStore } from "@/store/event-store";
 import { useOshiStore } from "@/store/oshi-store";
 import { usePlanStore } from "@/store/plan-store";
+import {
+  getLocalDateString,
+  isLocalDateActive,
+  useBenefitStore
+} from "@/store/benefit-store";
 
 export const usePlanEntitlements = () => {
   const planState = usePlanStore((state) => state.planState);
@@ -18,11 +23,13 @@ export const usePlanEntitlements = () => {
   const lastPlanSyncedAt = usePlanStore((state) => state.lastSyncedAt);
   const oshis = useOshiStore((state) => state.oshis);
   const events = useEventStore((state) => state.events);
+  const adFreeUntil = useBenefitStore((state) => state.adFreeUntil);
 
   return useMemo(() => {
     const activeOshiCount = oshis.filter((oshi) => !oshi.isArchived).length;
     const activeEventCount = events.filter((event) => !event.isArchived).length;
     const effectivePlan = getEffectivePlan(planState, customerSnapshot);
+    const hasRewardAdFree = isLocalDateActive(adFreeUntil, getLocalDateString());
 
     return {
       planState,
@@ -31,7 +38,7 @@ export const usePlanEntitlements = () => {
       planSyncErrorMessage,
       lastPlanSyncedAt,
       effectivePlan,
-      adsRemoved: isAdsRemoved(planState, customerSnapshot),
+      adsRemoved: isAdsRemoved(planState, customerSnapshot) || hasRewardAdFree,
       activeOshiCount,
       activeEventCount,
       canCreateMoreOshi: canCreateOshi(planState, activeOshiCount, customerSnapshot),
@@ -39,6 +46,7 @@ export const usePlanEntitlements = () => {
     };
   }, [
     customerSnapshot,
+    adFreeUntil,
     events,
     lastPlanSyncedAt,
     oshis,

@@ -1,11 +1,13 @@
 import { Stack } from "expo-router";
 
+import { useAdMobInitialization } from "@/hooks/use-admob";
 import { useRevenueCat } from "@/hooks/use-revenuecat";
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { uiColors } from "@/lib/theme/tokens";
 
 export default function RootLayout() {
   useRevenueCat({ autoRefresh: true });
+  useAdMobInitialization();
 
   return (
     <Stack

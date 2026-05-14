@@ -1,6 +1,6 @@
 # 推しごと手帳 サポート
 
-最終更新日: 2026年5月5日
+最終更新日: 2026年5月12日
 
 「推しごと手帳」は、推し活の予定、支出、グッズ、レポートを管理する個人向けアプリです。
 
@@ -46,4 +46,6 @@
 ## 関連ページ
 
 - [プライバシーポリシー](privacy-policy.html)
-- [利用規約（Apple標準EULA）](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)
+- [日本語利用規約](terms-ja.html)
+- [特定商取引法に基づく表記](tokushoho.html)
+- [Apple標準EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)

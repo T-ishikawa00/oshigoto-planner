@@ -4,7 +4,7 @@
 
 サブタイトル案: 推し活の予定・支出・グッズをひとつに
 
-現在は **v5-5 App Store 提出候補版設定整理段階** です。App Store 提出前であり、公開版ではありません。
+現在は **v1.0 / build 3 App Store 提出候補版** です。初回リリースから課金あり・広告ありの前提で整理しています。
 
 ## 現在地
 
@@ -12,7 +12,7 @@
 - v2 完了
 - v3 完了
 - v4 完了
-- v5-5 App Store 提出候補版設定整理
+- v1.0 / build 3 App Store 提出候補版
 
 ## 開発ロードマップ
 
@@ -58,9 +58,9 @@
 
 - 下タブに「特典」を追加
 - 応援ポイント残高表示
-- 広告視聴モック
+- リワード広告による応援ポイント付与
 - 交換カード
-- 有料機能体験パス
+- 広告なし特典
 - Premium / Pro / Free の表示整合
 - 開発用プラン切替UIの `__DEV__` 隔離
 
@@ -89,36 +89,32 @@
 - Free = 無料
 - Premium = サブスク
 - Pro = 買い切り
-- 有料機能体験パス = 応援ポイントで交換する一時的な有料機能利用権
-
-有料機能体験パスは、Appleサブスクの無料期間ではありません。アプリ内の一時的な有料機能利用権として扱う予定です。
+- Premium / Pro 有効ユーザーは広告非表示
+- 応援ポイントは現金価値なし、譲渡不可、換金不可
 
 ## 応援ポイントについて
 
-v4時点では、応援ポイントはローカル仮実装です。
+応援ポイントは、リワード広告の視聴完了時に付与されるアプリ内特典用ポイントです。
 
-現在の仮仕様:
+現在の仕様:
 
 - 初期残高: 0pt
-- 広告視聴モック: 1回10pt
+- リワード広告視聴完了: 1回10pt
 - 1日上限: 3回
 - 広告なし1日: 60pt
-- 有料機能体験パス7日: 300pt
-- 有料機能体験パス30日: 1000pt
 
 現時点の扱い:
 
-- 広告SDK本実装はまだしていない
-- 課金SDK本実装はまだしていない
-- Appleサブスク連携はまだしていない
-- 応援ポイントはv4時点ではローカル仮状態
-- 現金交換・外部ギフト券交換は行わない
+- 広告SDKは `react-native-google-mobile-ads` を利用
+- 課金状態はRevenueCatで管理
+- Premium / Pro有効ユーザーには広告を表示しない
+- 現金交換、外部ギフト券交換、他ユーザーへの譲渡、換金、売買は行わない
 
 ## 技術スタック
 
 `package.json` に基づく主な構成です。
 
-- Expo `~54.0.33`
+- Expo `~54.0.34`
 - React `19.1.0`
 - React Native `0.81.5`
 - Expo Router `~6.0.23`
@@ -126,6 +122,7 @@ v4時点では、応援ポイントはローカル仮実装です。
 - Zustand `4.3.9`
 - AsyncStorage `@react-native-async-storage/async-storage`
 - React Native Web
+- react-native-google-mobile-ads
 - expo-image-picker
 - expo-constants
 - expo-linking
@@ -166,12 +163,22 @@ npm run typecheck
 - Use only the RevenueCat Public API key in `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`.
 - Never commit RevenueCat Secret API keys.
 
+## AdMob / ads note
+
+- iOS native App ID: `EXPO_PUBLIC_ADMOB_IOS_APP_ID`
+- iOS banner unit ID: `EXPO_PUBLIC_ADMOB_IOS_BANNER_UNIT_ID`
+- iOS rewarded unit ID: `EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID`
+- Development or explicit test mode: `EXPO_PUBLIC_ADMOB_USE_TEST_ADS=true`
+- Production ad unit IDs and Google test IDs are separated. If production unit IDs are missing, ad requests are not shown instead of crashing the app.
+
 ## 公開ドキュメント
 
 GitHub Pagesで `docs` ディレクトリを公開し、App Store Connectに公開URLを設定します。公開URLはGitHub Pages有効化後に確認します。
 
 - プライバシーポリシー: `docs/privacy-policy.html`
-- 利用規約: `docs/terms.html`
+- 日本語利用規約: `docs/terms-ja.html`
+- 特定商取引法に基づく表記: `docs/tokushoho.html`
+- Apple標準EULA: `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
 - サポート: `docs/support.html`
 - ドキュメント一覧: `docs/index.html`
 
@@ -179,6 +186,8 @@ GitHub Pagesで `docs` ディレクトリを公開し、App Store Connectに公�
 
 - Privacy Policy URL: `https://t-ishikawa00.github.io/oshikatsu-manager/privacy-policy.html`
 - Support URL: `https://t-ishikawa00.github.io/oshikatsu-manager/support.html`
+- Japanese Terms URL: `https://t-ishikawa00.github.io/oshikatsu-manager/terms-ja.html`
+- Specified Commercial Transactions Act URL: `https://t-ishikawa00.github.io/oshikatsu-manager/tokushoho.html`
 
 内部メモは `docs/internal/` に分離し、公開導線に混ぜません。
 
@@ -189,11 +198,11 @@ GitHub Pagesで `docs` ディレクトリを公開し、App Store Connectに公�
 - scheme: `oshikatsumanager`
 - iOS bundle identifier: `com.ojip.oshikatsumanager`
 - アプリ version: `1.0.0`
-- iOS build number: `1`
+- iOS build number: `3`
 - iOS tablet support: `false`
 - 静的な Expo メタデータは `app.json` で管理します。
-- `app.config.ts` は public runtime config を `extra.revenueCatIosApiKey` へ注入する用途に限定します。
-- `.env` は Git 管理しません。`.env.example` は RevenueCat Public API key のプレースホルダーとして維持します。
+- `app.config.ts` は public runtime config とAdMob config plugin設定を注入します。
+- `.env` は Git 管理しません。`.env.example` はRevenueCat Public API keyおよびAdMob IDのプレースホルダーとして維持します。
 - `expo-image-picker` は写真ライブラリ利用に限定します。カメラとマイクの権限は明示的に無効化しています。
 - App icon は `assets/icon.png`、splash image は `assets/splash.png` を使用します。
 - splash background color は `#0B0B0C` です。
@@ -201,20 +210,16 @@ GitHub Pagesで `docs` ディレクトリを公開し、App Store Connectに公�
 ## 注意事項
 
 - App Store 提出前です
-- 公開版ではありません
-- 本番課金は未実装です
-- 本番広告は未実装です
-- 応援ポイントはローカル仮実装です
+- RevenueCat / IAP導線は本番提出前提です
+- 広告SDKは導入済みです
+- 応援ポイントは現金交換、外部ギフト券交換、譲渡、換金不可です
 - 開発用プラン切替UIは `__DEV__` で隔離済みです
-- 現金交換・外部ギフト券交換は行いません
 
 ## 今後の予定
 
-v5では、提出候補版に向けて以下を整理する予定です。
+提出前に以下を確認します。
 
-- 提出候補版に向けた仕様整理
-- 本番に残せない仮実装の洗い出し
-- 開発用UIの最終確認
-- プライバシーポリシー / 利用規約 / スクリーンショット整備
-- 課金・広告を本実装するかどうかの判断
-- App Store提出準備
+- App Store ConnectのApp Privacy回答をRevenueCat / AdMob導入後の実態に合わせる
+- App Description末尾にサブスクリプション説明、Apple標準EULA、プライバシーポリシーURLを入れる
+- 本番AdMob IDをEAS/App Store提出環境に設定する
+- プライバシーポリシー / 利用規約 / 特商法 / サポートURLの公開状態を確認する
