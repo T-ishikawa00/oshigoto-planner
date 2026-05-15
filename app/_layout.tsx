@@ -2,12 +2,18 @@ import { Stack } from "expo-router";
 
 import { useAdMobInitialization } from "@/hooks/use-admob";
 import { useRevenueCat } from "@/hooks/use-revenuecat";
+import {
+  TrackingTransparencyProvider,
+  useTrackingTransparency
+} from "@/hooks/use-tracking-transparency";
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { uiColors } from "@/lib/theme/tokens";
 
-export default function RootLayout() {
-  useRevenueCat({ autoRefresh: true });
-  useAdMobInitialization();
+const RootLayoutContent = () => {
+  const trackingTransparency = useTrackingTransparency();
+
+  useRevenueCat({ autoRefresh: trackingTransparency.hasResolved });
+  useAdMobInitialization({ enabled: trackingTransparency.canLoadAds });
 
   return (
     <Stack
@@ -38,5 +44,13 @@ export default function RootLayout() {
         options={{ title: SHOW_MONETIZATION_FEATURES ? "プラン" : "利用状況" }}
       />
     </Stack>
+  );
+};
+
+export default function RootLayout() {
+  return (
+    <TrackingTransparencyProvider>
+      <RootLayoutContent />
+    </TrackingTransparencyProvider>
   );
 }

@@ -9,6 +9,7 @@ import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { SectionBlock } from "@/components/ui/SectionBlock";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
 import { useRevenueCat } from "@/hooks/use-revenuecat";
+import { useTrackingTransparency } from "@/hooks/use-tracking-transparency";
 import { REVENUECAT_PACKAGES, type RevenueCatPackageId } from "@/lib/constants/iap-products";
 import {
   SHOW_DEV_PLAN_CONTROLS,
@@ -41,6 +42,7 @@ const getPurchaseButtonTitle = (
 
 export default function PlanScreen() {
   const planState = usePlanStore((state) => state.planState);
+  const trackingTransparency = useTrackingTransparency();
   const { effectivePlan } = usePlanEntitlements();
   const {
     offerings,
@@ -50,7 +52,7 @@ export default function PlanScreen() {
     error,
     purchase,
     restore
-  } = useRevenueCat({ autoRefresh: true });
+  } = useRevenueCat({ autoRefresh: trackingTransparency.hasResolved });
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
 
   const availablePackages = offerings.current?.packages ?? [];

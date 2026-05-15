@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useTrackingTransparency } from "@/hooks/use-tracking-transparency";
 import { getRewardedAdUnitId } from "@/lib/constants/admob";
 import { getGoogleMobileAdsModule } from "@/lib/services/admob-client";
 
@@ -14,13 +15,14 @@ export const useRewardedSupportPointAd = ({
   enabled,
   onEarnedReward
 }: UseRewardedSupportPointAdOptions) => {
+  const { canLoadAds } = useTrackingTransparency();
   const [status, setStatus] = useState<RewardedAdStatus>("unavailable");
   const [reloadKey, setReloadKey] = useState(0);
   const rewardedAdRef = useRef<import("react-native-google-mobile-ads").RewardedAd | null>(null);
   const earnedRewardRef = useRef(false);
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !canLoadAds) {
       rewardedAdRef.current = null;
       setStatus("unavailable");
       return;
@@ -89,7 +91,7 @@ export const useRewardedSupportPointAd = ({
         rewardedAdRef.current = null;
       }
     };
-  }, [enabled, onEarnedReward, reloadKey]);
+  }, [canLoadAds, enabled, onEarnedReward, reloadKey]);
 
   const show = useCallback((): boolean => {
     const rewardedAd = rewardedAdRef.current;
@@ -114,4 +116,3 @@ export const useRewardedSupportPointAd = ({
     show
   };
 };
-
