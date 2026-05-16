@@ -4,7 +4,7 @@
 
 サブタイトル案: 推し活の予定・支出・グッズをひとつに
 
-現在は **v1.0 / build 3 App Store 提出候補版** です。初回リリースから課金あり・広告ありの前提で整理しています。
+現在は **v1.0 / build 5 App Store 提出候補版** です。初回リリースから課金あり・広告あり・Trackingなしの前提で整理しています。
 
 ## 現在地
 
@@ -12,7 +12,7 @@
 - v2 完了
 - v3 完了
 - v4 完了
-- v1.0 / build 3 App Store 提出候補版
+- v1.0 / build 5 App Store 提出候補版
 
 ## 開発ロードマップ
 
@@ -170,6 +170,7 @@ npm run typecheck
 - iOS rewarded unit ID: `EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID`
 - Development or explicit test mode: `EXPO_PUBLIC_ADMOB_USE_TEST_ADS=true`
 - Production ad unit IDs and Google test IDs are separated. If production unit IDs are missing, ad requests are not shown instead of crashing the app.
+- Initial release policy is ads enabled without ATT/IDFA tracking. Ad requests specify non-personalized ads where supported.
 
 ## 公開ドキュメント
 
@@ -198,7 +199,7 @@ GitHub Pagesで `docs` ディレクトリを公開し、App Store Connectに公�
 - scheme: `oshikatsumanager`
 - iOS bundle identifier: `com.ojip.oshikatsumanager`
 - アプリ version: `1.0.0`
-- iOS build number: `3`
+- iOS build number: `5`
 - iOS tablet support: `false`
 - 静的な Expo メタデータは `app.json` で管理します。
 - `app.config.ts` は public runtime config とAdMob config plugin設定を注入します。

@@ -4,19 +4,10 @@ import { initializeAdMob } from "@/lib/services/admob-client";
 
 type AdMobStatus = "idle" | "ready" | "disabled" | "error";
 
-type UseAdMobInitializationOptions = {
-  enabled?: boolean;
-};
-
-export const useAdMobInitialization = ({ enabled = true }: UseAdMobInitializationOptions = {}) => {
+export const useAdMobInitialization = () => {
   const [status, setStatus] = useState<AdMobStatus>("idle");
 
   useEffect(() => {
-    if (!enabled) {
-      setStatus("idle");
-      return;
-    }
-
     let isActive = true;
 
     void initializeAdMob().then((result) => {
@@ -33,7 +24,7 @@ export const useAdMobInitialization = ({ enabled = true }: UseAdMobInitializatio
     return () => {
       isActive = false;
     };
-  }, [enabled]);
+  }, []);
 
   return status;
 };

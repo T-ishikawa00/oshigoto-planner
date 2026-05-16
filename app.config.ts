@@ -73,19 +73,10 @@ export default ({ config }: ExpoConfigInput) => {
     plugins: [
       ...(config.plugins ?? []),
       [
-        "expo-tracking-transparency",
-        {
-          userTrackingPermission:
-            "広告の配信、効果測定、不正防止のために広告識別子が使用される場合があります。"
-        }
-      ],
-      [
         "react-native-google-mobile-ads",
         {
           iosAppId: configuredAdMobIosAppId || ADMOB_TEST_IOS_APP_ID,
-          androidAppId: configuredAdMobAndroidAppId || ADMOB_TEST_ANDROID_APP_ID,
-          userTrackingUsageDescription:
-            "広告の配信、効果測定、不正防止のために広告識別子が使用される場合があります。"
+          androidAppId: configuredAdMobAndroidAppId || ADMOB_TEST_ANDROID_APP_ID
         }
       ]
     ],
