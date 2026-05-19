@@ -25,10 +25,11 @@ const ADMOB_TEST_IOS_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 const ADMOB_TEST_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713";
 
 const readPublicBoolean = (value: string | undefined, fallback: boolean): boolean => {
-  if (value === "true") {
+  const normalizedValue = value?.trim();
+  if (normalizedValue === "true") {
     return true;
   }
-  if (value === "false") {
+  if (normalizedValue === "false") {
     return false;
   }
   return fallback;
@@ -36,13 +37,12 @@ const readPublicBoolean = (value: string | undefined, fallback: boolean): boolea
 
 const readPublicString = (value: string | undefined): string => value?.trim() ?? "";
 
+const readExplicitTestAdsFlag = (value: string | undefined): boolean => value?.trim() === "true";
+
 export default ({ config }: ExpoConfigInput) => {
   const enableRevenueCat = readPublicBoolean(process.env.EXPO_PUBLIC_ENABLE_REVENUECAT, true);
   const revenueCatIosApiKey = readPublicString(process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY);
-  const useAdMobTestAds = readPublicBoolean(
-    process.env.EXPO_PUBLIC_ADMOB_USE_TEST_ADS,
-    process.env.EAS_BUILD !== "true"
-  );
+  const useAdMobTestAds = readExplicitTestAdsFlag(process.env.EXPO_PUBLIC_ADMOB_USE_TEST_ADS);
   const configuredAdMobIosAppId = readPublicString(process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID);
   const configuredAdMobAndroidAppId = readPublicString(process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID);
   const adMobIosBannerUnitId = readPublicString(process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_UNIT_ID);
@@ -62,11 +62,30 @@ export default ({ config }: ExpoConfigInput) => {
     );
   }
 
-  if (process.env.EAS_BUILD === "true" && !configuredAdMobIosAppId) {
-    console.warn(
-      "EXPO_PUBLIC_ADMOB_IOS_APP_ID is not set. The iOS native config will use Google's test App ID to avoid an SDK startup crash, and production ads will stay hidden until production unit IDs are configured."
-    );
+  if (!useAdMobTestAds) {
+    const missingAdMobProductionKeys = [
+      ["EXPO_PUBLIC_ADMOB_IOS_APP_ID", configuredAdMobIosAppId],
+      ["EXPO_PUBLIC_ADMOB_IOS_BANNER_UNIT_ID", adMobIosBannerUnitId],
+      ["EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID", adMobIosRewardedUnitId]
+    ]
+      .filter(([, value]) => !value)
+      .map(([key]) => key);
+
+    if (missingAdMobProductionKeys.length > 0) {
+      throw new Error(
+        `Production AdMob config is incomplete. Missing: ${missingAdMobProductionKeys.join(
+          ", "
+        )}. Set EXPO_PUBLIC_ADMOB_USE_TEST_ADS=true only for development builds.`
+      );
+    }
   }
+
+  const adMobIosAppId = useAdMobTestAds
+    ? configuredAdMobIosAppId || ADMOB_TEST_IOS_APP_ID
+    : configuredAdMobIosAppId;
+  const adMobAndroidAppId = useAdMobTestAds
+    ? configuredAdMobAndroidAppId || ADMOB_TEST_ANDROID_APP_ID
+    : configuredAdMobAndroidAppId;
 
   return {
     ...config,
@@ -75,8 +94,8 @@ export default ({ config }: ExpoConfigInput) => {
       [
         "react-native-google-mobile-ads",
         {
-          iosAppId: configuredAdMobIosAppId || ADMOB_TEST_IOS_APP_ID,
-          androidAppId: configuredAdMobAndroidAppId || ADMOB_TEST_ANDROID_APP_ID
+          iosAppId: adMobIosAppId,
+          ...(adMobAndroidAppId ? { androidAppId: adMobAndroidAppId } : {})
         }
       ]
     ],

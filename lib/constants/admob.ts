@@ -3,7 +3,6 @@ import { Platform } from "react-native";
 
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 
-declare const __DEV__: boolean;
 declare const process: {
   env?: {
     EXPO_PUBLIC_ADMOB_USE_TEST_ADS?: string;
@@ -46,14 +45,14 @@ const runtimeAdMobExtra = Constants.expoConfig?.extra?.adMob as AdMobExtra | und
 
 const processUseTestAds =
   typeof process !== "undefined" ? process.env?.EXPO_PUBLIC_ADMOB_USE_TEST_ADS : undefined;
+const hasProcessUseTestAds = processUseTestAds !== undefined;
 
 export const ENABLE_ADMOB =
   SHOW_MONETIZATION_FEATURES && Platform.OS !== "web" && Constants.appOwnership !== "expo";
 
-export const USE_ADMOB_TEST_ADS = readPublicBoolean(
-  processUseTestAds,
-  readPublicBoolean(runtimeAdMobExtra?.useTestAds, __DEV__)
-);
+export const USE_ADMOB_TEST_ADS = hasProcessUseTestAds
+  ? readPublicBoolean(processUseTestAds, false)
+  : runtimeAdMobExtra?.useTestAds === true;
 
 const runtimeIosBannerUnitId = readPublicString(runtimeAdMobExtra?.iosBannerUnitId);
 const runtimeIosRewardedUnitId = readPublicString(runtimeAdMobExtra?.iosRewardedUnitId);
@@ -95,4 +94,3 @@ export const getRewardedAdUnitId = (testIds: AdMobTestIds): string | null => {
   }
   return null;
 };
-
