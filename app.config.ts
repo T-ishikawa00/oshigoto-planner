@@ -8,6 +8,7 @@ declare const process: {
     EXPO_PUBLIC_ADMOB_ANDROID_APP_ID?: string;
     EXPO_PUBLIC_ADMOB_IOS_BANNER_UNIT_ID?: string;
     EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID?: string;
+    EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_UNIT_ID?: string;
   };
 };
 
@@ -48,6 +49,9 @@ export default ({ config }: ExpoConfigInput) => {
   const adMobIosBannerUnitId = readPublicString(process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_UNIT_ID);
   const adMobIosRewardedUnitId = readPublicString(
     process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID
+  );
+  const adMobIosAppOpenUnitId = readPublicString(
+    process.env.EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_UNIT_ID
   );
 
   process.env.EXPO_PUBLIC_ENABLE_REVENUECAT = enableRevenueCat ? "true" : "false";
@@ -108,7 +112,8 @@ export default ({ config }: ExpoConfigInput) => {
         useTestAds: useAdMobTestAds,
         iosAppIdConfigured: Boolean(configuredAdMobIosAppId),
         iosBannerUnitId: adMobIosBannerUnitId,
-        iosRewardedUnitId: adMobIosRewardedUnitId
+        iosRewardedUnitId: adMobIosRewardedUnitId,
+        iosAppOpenUnitId: adMobIosAppOpenUnitId
       }
     }
   };

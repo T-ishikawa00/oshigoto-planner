@@ -5,5 +5,6 @@ export const STORAGE_KEYS = {
   expenses: "oshi-app:expenses",
   goods: "oshi-app:goods",
   planState: "oshi-app:plan-state",
-  benefits: "oshi-app:benefits"
+  benefits: "oshi-app:benefits",
+  appOpenAd: "oshi-app:app-open-ad"
 } as const;

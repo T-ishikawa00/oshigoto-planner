@@ -1,13 +1,19 @@
 import { Stack } from "expo-router";
 
-import { useAdMobInitialization } from "@/hooks/use-admob";
+import { useAdMobInitialization, useAppOpenAd } from "@/hooks/use-admob";
+import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
 import { useRevenueCat } from "@/hooks/use-revenuecat";
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { uiColors } from "@/lib/theme/tokens";
 
 const RootLayoutContent = () => {
   useRevenueCat({ autoRefresh: true });
-  useAdMobInitialization();
+  const { adsRemoved } = usePlanEntitlements();
+  const adMobStatus = useAdMobInitialization();
+  useAppOpenAd({
+    enabled: SHOW_MONETIZATION_FEATURES && !adsRemoved,
+    adMobStatus
+  });
 
   return (
     <Stack

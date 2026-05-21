@@ -8,6 +8,7 @@ declare const process: {
     EXPO_PUBLIC_ADMOB_USE_TEST_ADS?: string;
     EXPO_PUBLIC_ADMOB_IOS_BANNER_UNIT_ID?: string;
     EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID?: string;
+    EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_UNIT_ID?: string;
   };
 };
 
@@ -16,11 +17,13 @@ type AdMobExtra = {
   iosAppIdConfigured?: boolean;
   iosBannerUnitId?: string;
   iosRewardedUnitId?: string;
+  iosAppOpenUnitId?: string;
 };
 
 type AdMobTestIds = {
   ADAPTIVE_BANNER: string;
   REWARDED: string;
+  APP_OPEN: string;
 };
 
 const readPublicBoolean = (
@@ -56,6 +59,7 @@ export const USE_ADMOB_TEST_ADS = hasProcessUseTestAds
 
 const runtimeIosBannerUnitId = readPublicString(runtimeAdMobExtra?.iosBannerUnitId);
 const runtimeIosRewardedUnitId = readPublicString(runtimeAdMobExtra?.iosRewardedUnitId);
+const runtimeIosAppOpenUnitId = readPublicString(runtimeAdMobExtra?.iosAppOpenUnitId);
 
 export const ADMOB_IOS_BANNER_UNIT_ID = readPublicString(
   typeof process !== "undefined"
@@ -68,6 +72,12 @@ export const ADMOB_IOS_REWARDED_UNIT_ID = readPublicString(
     ? process.env?.EXPO_PUBLIC_ADMOB_IOS_REWARDED_UNIT_ID
     : runtimeIosRewardedUnitId
 ) || runtimeIosRewardedUnitId;
+
+export const ADMOB_IOS_APP_OPEN_UNIT_ID = readPublicString(
+  typeof process !== "undefined"
+    ? process.env?.EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_UNIT_ID
+    : runtimeIosAppOpenUnitId
+) || runtimeIosAppOpenUnitId;
 
 export const getBannerAdUnitId = (testIds: AdMobTestIds): string | null => {
   if (!ENABLE_ADMOB) {
@@ -91,6 +101,19 @@ export const getRewardedAdUnitId = (testIds: AdMobTestIds): string | null => {
   }
   if (Platform.OS === "ios" && ADMOB_IOS_REWARDED_UNIT_ID) {
     return ADMOB_IOS_REWARDED_UNIT_ID;
+  }
+  return null;
+};
+
+export const getAppOpenAdUnitId = (testIds: AdMobTestIds): string | null => {
+  if (!ENABLE_ADMOB) {
+    return null;
+  }
+  if (USE_ADMOB_TEST_ADS) {
+    return testIds.APP_OPEN;
+  }
+  if (Platform.OS === "ios" && ADMOB_IOS_APP_OPEN_UNIT_ID) {
+    return ADMOB_IOS_APP_OPEN_UNIT_ID;
   }
   return null;
 };
