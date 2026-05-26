@@ -1,6 +1,6 @@
 export const IAP_PRODUCT_IDS = {
   premiumMonthly: "com.oshikatsu.manager.premium.monthly",
-  premiumAnnual: "com.oshikatsu.manager.premium.annual",
+  premiumAnnual: "com.oshikatsu.manager.premium.yearly",
   proLifetime: "com.oshikatsu.manager.pro.lifetime"
 } as const;
 
