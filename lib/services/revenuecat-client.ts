@@ -224,17 +224,26 @@ const toPlanPackageIdentifier = (sdkPackage: PurchasesPackage): RevenueCatPackag
   if (sdkPackage.identifier === REVENUECAT_PACKAGES.monthly) {
     return REVENUECAT_PACKAGES.monthly;
   }
+  if (sdkPackage.identifier === REVENUECAT_PACKAGES.annual) {
+    return REVENUECAT_PACKAGES.annual;
+  }
   if (sdkPackage.identifier === REVENUECAT_PACKAGES.lifetime) {
     return REVENUECAT_PACKAGES.lifetime;
   }
   if (sdkPackage.packageType === "MONTHLY") {
     return REVENUECAT_PACKAGES.monthly;
   }
+  if (sdkPackage.packageType === "ANNUAL") {
+    return REVENUECAT_PACKAGES.annual;
+  }
   if (sdkPackage.packageType === "LIFETIME") {
     return REVENUECAT_PACKAGES.lifetime;
   }
   if (sdkPackage.product.identifier === IAP_PRODUCT_IDS.premiumMonthly) {
     return REVENUECAT_PACKAGES.monthly;
+  }
+  if (sdkPackage.product.identifier === IAP_PRODUCT_IDS.premiumAnnual) {
+    return REVENUECAT_PACKAGES.annual;
   }
   if (sdkPackage.product.identifier === IAP_PRODUCT_IDS.proLifetime) {
     return REVENUECAT_PACKAGES.lifetime;

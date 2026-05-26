@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { Badge } from "@/components/ui/Badge";
 import { PLAN_LABELS, PREMIUM_STATUS_LABELS } from "@/lib/constants/display-labels";
 import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 import type { PlanState } from "@/types/domain";
@@ -13,7 +12,7 @@ type Props = {
 
 const getPlanStatusLabel = (planState: PlanState, effectivePlan: EffectivePlan) => {
   if (effectivePlan === "pro") {
-    return "買い切り有効";
+    return "既存買い切り有効";
   }
 
   if (effectivePlan === "premium") {
@@ -28,9 +27,8 @@ export const CurrentPlanCard = ({ planState, effectivePlan }: Props) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>現在のプラン</Text>
+      <Text style={styles.title}>{`現在のプラン：${PLAN_LABELS[effectivePlan]}`}</Text>
       <View style={styles.row}>
-        <Badge label={PLAN_LABELS[effectivePlan]} />
         <Text style={styles.meta}>{`状態: ${statusLabel}`}</Text>
       </View>
     </View>

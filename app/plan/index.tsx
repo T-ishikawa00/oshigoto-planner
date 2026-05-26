@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 
 import { DevPlanControls } from "@/components/dev/DevPlanControls";
 import { CurrentPlanCard } from "@/components/settings/CurrentPlanCard";
@@ -14,11 +14,37 @@ import {
   SHOW_DEV_PLAN_CONTROLS,
   SHOW_MONETIZATION_FEATURES
 } from "@/lib/constants/release-mode";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "@/lib/constants/support-links";
 import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 import { usePlanStore } from "@/store/plan-store";
 import type { PlanPackageSnapshot } from "@/types/plan";
 
 type PendingAction = RevenueCatPackageId | "restore";
+
+type PremiumPurchaseOption = {
+  packageIdentifier: RevenueCatPackageId;
+  title: string;
+  priceText: string;
+  benefitText: string;
+  buttonLabel: string;
+};
+
+const premiumPurchaseOptions: PremiumPurchaseOption[] = [
+  {
+    packageIdentifier: REVENUECAT_PACKAGES.monthly,
+    title: "Premium 月額",
+    priceText: "300円/月",
+    benefitText: "広告非表示・登録上限の拡張",
+    buttonLabel: "Premium月額を購入"
+  },
+  {
+    packageIdentifier: REVENUECAT_PACKAGES.annual,
+    title: "Premium 年額",
+    priceText: "3,000円/年",
+    benefitText: "月額と同じ機能・年額は2か月分お得",
+    buttonLabel: "Premium年額を購入"
+  }
+];
 
 const findPlanPackage = (
   packages: PlanPackageSnapshot[],
@@ -39,6 +65,10 @@ const getPurchaseButtonTitle = (
   return label;
 };
 
+const openExternalUrl = (url: string) => {
+  void Linking.openURL(url);
+};
+
 export default function PlanScreen() {
   const planState = usePlanStore((state) => state.planState);
   const { effectivePlan } = usePlanEntitlements();
@@ -55,13 +85,13 @@ export default function PlanScreen() {
 
   const availablePackages = offerings.current?.packages ?? [];
   const premiumMonthlyPackage = findPlanPackage(availablePackages, REVENUECAT_PACKAGES.monthly);
-  const proLifetimePackage = findPlanPackage(availablePackages, REVENUECAT_PACKAGES.lifetime);
+  const premiumAnnualPackage = findPlanPackage(availablePackages, REVENUECAT_PACKAGES.annual);
 
   const hasFetchedOfferings =
     offerings.lastFetchedAt !== null && offerings.lastFetchedAt !== undefined;
   const isBusy = isLoading || pendingAction !== null;
-  const canPurchasePremium = isConfigured && premiumMonthlyPackage !== null && !isBusy;
-  const canPurchasePro = isConfigured && proLifetimePackage !== null && !isBusy;
+  const canPurchasePackage = (planPackage: PlanPackageSnapshot | null) =>
+    isConfigured && planPackage !== null && !isBusy;
   const canRestore = isConfigured && !isBusy;
 
   let purchaseStatusText = "商品情報を取得済みです。";
@@ -77,6 +107,8 @@ export default function PlanScreen() {
     purchaseStatusText = "現在、購入機能を確認できません。";
   } else if (!offerings.current) {
     purchaseStatusText = "商品情報を取得できません。";
+  } else if (!premiumMonthlyPackage || !premiumAnnualPackage) {
+    purchaseStatusText = "Premium月額または年額の商品情報を取得できません。";
   }
 
   const handlePurchase = async (packageIdentifier: RevenueCatPackageId) => {
@@ -126,32 +158,44 @@ export default function PlanScreen() {
       <Text style={styles.screenTitle}>プラン</Text>
 
       <CurrentPlanCard planState={planState} effectivePlan={effectivePlan} />
-      <SectionBlock title="購入" subtitle={purchaseStatusText}>
+      <SectionBlock title="Premium" subtitle="自動更新サブスクリプションです">
+        <View style={styles.planList}>
+          {premiumPurchaseOptions.map((option) => {
+            const planPackage = findPlanPackage(availablePackages, option.packageIdentifier);
+            const isPending = pendingAction === option.packageIdentifier;
+
+            return (
+              <View key={option.packageIdentifier} style={styles.planOption}>
+                <View style={styles.planHeader}>
+                  <Text style={styles.planTitle}>{option.title}</Text>
+                  <Text style={styles.planPrice}>{option.priceText}</Text>
+                </View>
+                <Text style={styles.planBenefit}>{option.benefitText}</Text>
+                <AppButton
+                  title={
+                    isPending
+                      ? `${option.title}を購入中`
+                      : getPurchaseButtonTitle(option.buttonLabel, planPackage)
+                  }
+                  onPress={() => {
+                    void handlePurchase(option.packageIdentifier);
+                  }}
+                  disabled={!canPurchasePackage(planPackage)}
+                  fullWidth
+                />
+              </View>
+            );
+          })}
+        </View>
+        <View style={styles.benefitList}>
+          <Text style={styles.benefit}>・広告非表示</Text>
+          <Text style={styles.benefit}>・登録上限の拡張</Text>
+          <Text style={styles.benefit}>・年額は2か月分お得</Text>
+        </View>
+      </SectionBlock>
+
+      <SectionBlock title="購入の復元" subtitle={purchaseStatusText}>
         <View style={styles.purchaseActions}>
-          <AppButton
-            title={
-              pendingAction === REVENUECAT_PACKAGES.monthly
-                ? "Premium月額を購入中"
-                : getPurchaseButtonTitle("Premium月額を購入", premiumMonthlyPackage)
-            }
-            onPress={() => {
-              void handlePurchase(REVENUECAT_PACKAGES.monthly);
-            }}
-            disabled={!canPurchasePremium}
-            fullWidth
-          />
-          <AppButton
-            title={
-              pendingAction === REVENUECAT_PACKAGES.lifetime
-                ? "Pro買い切りを購入中"
-                : getPurchaseButtonTitle("Pro買い切りを購入", proLifetimePackage)
-            }
-            onPress={() => {
-              void handlePurchase(REVENUECAT_PACKAGES.lifetime);
-            }}
-            disabled={!canPurchasePro}
-            fullWidth
-          />
           <AppButton
             title={pendingAction === "restore" ? "購入を復元中" : "購入を復元"}
             onPress={() => {
@@ -162,6 +206,20 @@ export default function PlanScreen() {
             fullWidth
           />
         </View>
+        <Text style={styles.description}>
+          既存Pro購入者は、購入時と同じApple IDで復元すると権利を確認できます。
+        </Text>
+        <Text style={styles.legalText}>
+          購入前に
+          <Text style={styles.link} onPress={() => openExternalUrl(TERMS_URL)}>
+            利用規約
+          </Text>
+          と
+          <Text style={styles.link} onPress={() => openExternalUrl(PRIVACY_POLICY_URL)}>
+            プライバシーポリシー
+          </Text>
+          を確認してください。
+        </Text>
         {error ? <Text style={styles.errorText}>購入状態を確認できませんでした。</Text> : null}
         {__DEV__ && error ? <Text style={styles.errorDetail}>{error.message}</Text> : null}
       </SectionBlock>
@@ -178,8 +236,52 @@ const styles = StyleSheet.create({
   description: {
     ...uiTextStyles.body
   },
+  planList: {
+    gap: uiSpacing.sm
+  },
+  planOption: {
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: 8,
+    padding: uiSpacing.sm,
+    gap: uiSpacing.xs,
+    backgroundColor: uiColors.surface
+  },
+  planHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: uiSpacing.sm,
+    flexWrap: "wrap"
+  },
+  planTitle: {
+    ...uiTextStyles.bodyStrong
+  },
+  planPrice: {
+    ...uiTextStyles.bodyStrong,
+    color: uiColors.accentDark
+  },
+  planBenefit: {
+    ...uiTextStyles.helper,
+    color: uiColors.textSubtle
+  },
+  benefitList: {
+    gap: 2
+  },
+  benefit: {
+    ...uiTextStyles.note,
+    color: uiColors.textSubtle
+  },
   purchaseActions: {
     gap: uiSpacing.sm
+  },
+  legalText: {
+    ...uiTextStyles.note,
+    color: uiColors.textSubtle,
+    lineHeight: 18
+  },
+  link: {
+    color: uiColors.accentDark,
+    fontWeight: "700"
   },
   errorText: {
     ...uiTextStyles.helper,

@@ -55,7 +55,7 @@ export const FILTER_LABELS: Record<EventListFilter, string> = {
 
 export const PLAN_LABELS: Record<EffectivePlan, string> = {
   free: "Free",
-  pro: "Pro",
+  pro: "Pro（既存買い切り）",
   premium: "Premium"
 };
 

@@ -28,7 +28,8 @@ export default function SettingsScreen() {
   const { effectivePlan, adsRemoved } = usePlanEntitlements();
   const version = Constants.expoConfig?.version ?? "1.0.0";
   const currentPlanLabel = PLAN_LABELS[effectivePlan];
-  const currentStatusLabel = PREMIUM_STATUS_LABELS[planState.premiumStatus];
+  const currentStatusLabel =
+    effectivePlan === "pro" ? "既存買い切り有効" : PREMIUM_STATUS_LABELS[planState.premiumStatus];
 
   return (
     <ScreenContainer contentStyle={styles.content}>
