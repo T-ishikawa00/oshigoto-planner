@@ -29,6 +29,7 @@ export const HomeMetricsStrip = ({ items }: Props) => (
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.72}
+            maxFontSizeMultiplier={1.1}
           >
             {item.value}
           </Text>
@@ -71,8 +72,8 @@ const styles = StyleSheet.create({
     color: uiColors.textSubtle
   },
   metricValue: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 19,
+    lineHeight: 25,
     color: uiColors.text,
     fontWeight: "600"
   },

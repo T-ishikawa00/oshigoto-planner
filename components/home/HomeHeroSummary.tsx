@@ -27,6 +27,7 @@ export const HomeHeroSummary = ({
       <Text
         style={[styles.primary, isPrimaryCompact && styles.primaryCompact]}
         numberOfLines={1}
+        maxFontSizeMultiplier={1.1}
       >
         {primary}
       </Text>
@@ -68,14 +69,14 @@ const styles = StyleSheet.create({
     gap: 4
   },
   primary: {
-    fontSize: 24,
-    lineHeight: 31,
+    fontSize: 22,
+    lineHeight: 29,
     fontWeight: "700",
     color: uiColors.text
   },
   primaryCompact: {
-    fontSize: 24,
-    lineHeight: 31,
+    fontSize: 22,
+    lineHeight: 29,
     fontWeight: "700"
   },
   note: {
