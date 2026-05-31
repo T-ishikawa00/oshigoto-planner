@@ -30,7 +30,7 @@ export const CurrentOshiContextBar = ({
             {currentOshi?.name ?? "未設定"}
           </Text>
           <Text style={styles.strongNote} numberOfLines={1}>
-            {currentOshi ? "この推しの予定・支出・グッズを表示中" : "推しを設定すると表示対象が決まります"}
+            {currentOshi ? "推し別に記録を確認できます" : "推しを追加すると記録できます"}
           </Text>
         </View>
       </View>

@@ -26,7 +26,10 @@ export const RewardedAdPointCard = ({ todayAdWatchCount, onEarnedReward }: Props
       <Pressable
         onPress={() => {
           if (!rewardedAd.show()) {
-            Alert.alert("広告を準備中です", "時間をおいてもう一度お試しください。");
+            Alert.alert(
+              "広告を準備しています",
+              "通信状況を確認し、時間をおいてもう一度お試しください。"
+            );
           }
         }}
         disabled={reachedLimit || !rewardedAd.isReady}

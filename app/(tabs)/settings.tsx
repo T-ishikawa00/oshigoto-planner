@@ -29,7 +29,11 @@ export default function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? "1.0.0";
   const currentPlanLabel = PLAN_LABELS[effectivePlan];
   const currentStatusLabel =
-    effectivePlan === "pro" ? "既存買い切り有効" : PREMIUM_STATUS_LABELS[planState.premiumStatus];
+    effectivePlan === "free"
+      ? "Free"
+      : effectivePlan === "pro"
+        ? "既存買い切り有効"
+        : PREMIUM_STATUS_LABELS[planState.premiumStatus];
 
   return (
     <ScreenContainer contentStyle={styles.content}>

@@ -105,7 +105,7 @@ function BenefitsContent() {
       return;
     }
 
-    Alert.alert("本日の上限です", "今日はこれ以上受け取れません。");
+    Alert.alert("本日の上限に達しました", "明日また応援ポイントを受け取れます。");
   };
 
   const handleExchange = (reward: BenefitReward) => {

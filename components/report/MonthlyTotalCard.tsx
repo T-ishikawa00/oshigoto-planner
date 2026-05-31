@@ -10,11 +10,11 @@ type Props = {
 
 export const MonthlyTotalCard = ({ monthLabel, total }: Props) => (
   <View style={styles.container}>
-    <Text style={styles.label}>今月の推し活</Text>
+    <Text style={styles.label}>今月の支出</Text>
     <Text style={styles.month}>{monthLabel}</Text>
     <Text style={styles.value}>{formatCurrency(total)}</Text>
     <Text style={styles.note} numberOfLines={1}>
-      この月の推し活をそっと振り返れます
+      この月の支出を確認できます
     </Text>
   </View>
 );
