@@ -71,7 +71,8 @@ const styles = StyleSheet.create({
     color: uiColors.textSubtle
   },
   metricValue: {
-    ...uiTextStyles.metric,
+    fontSize: 22,
+    lineHeight: 28,
     color: uiColors.text,
     fontWeight: "600"
   },

@@ -159,7 +159,8 @@ const styles = StyleSheet.create({
     gap: 4
   },
   value: {
-    ...uiTextStyles.helper,
+    fontSize: 14,
+    lineHeight: 19,
     color: uiColors.text,
     fontWeight: "600"
   },
