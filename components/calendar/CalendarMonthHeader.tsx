@@ -29,11 +29,13 @@ const styles = StyleSheet.create({
     gap: uiSpacing.sm
   },
   monthLabel: {
-    ...uiTextStyles.sectionTitle
+    ...uiTextStyles.sectionTitle,
+    fontSize: 18,
+    lineHeight: 24
   },
   iconButton: {
-    width: 34,
-    height: 34,
+    width: 32,
+    height: 32,
     borderRadius: uiRadii.pill,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: uiColors.border,

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FreePlanBannerAd } from "@/components/ads/FreePlanBannerAd";
 import { CalendarDaySection } from "@/components/calendar/CalendarDaySection";
@@ -16,15 +16,15 @@ import {
   keepDayInMonth,
   shiftMonth
 } from "@/components/calendar/calendar-view-model";
+import { AppButton } from "@/components/ui/AppButton";
 import { CurrentOshiContextBar } from "@/components/ui/CurrentOshiContextBar";
-import { FirstStepGuideCard } from "@/components/ui/FirstStepGuideCard";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { UpgradePromptSheet } from "@/components/ui/UpgradePromptSheet";
 import { useCurrentOshi } from "@/hooks/use-current-oshi";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { toISODateString } from "@/lib/formatters/date";
-import { uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 import { useEventStore } from "@/store/event-store";
 import { useExpenseStore } from "@/store/expense-store";
 import { useGoodsStore } from "@/store/goods-store";
@@ -115,7 +115,13 @@ export default function EventsListScreen() {
 
   return (
     <ScreenContainer contentStyle={styles.content}>
-      <Text style={styles.screenTitle}>カレンダー</Text>
+      <View style={styles.header}>
+        <View style={styles.headerCopy}>
+          <Text style={styles.screenTitle}>カレンダー</Text>
+          <Text style={styles.lead}>推し活の予定と記録を確認できます</Text>
+        </View>
+        <AppButton title="＋ 追加" compact onPress={handleAdd} />
+      </View>
 
       <CurrentOshiContextBar
         variant="compact"
@@ -125,26 +131,34 @@ export default function EventsListScreen() {
       />
 
       {!currentOshi || !hasCalendarData ? (
-        <FirstStepGuideCard
-          title={currentOshi ? "最初のイベントを登録しましょう" : "まずは推しを設定しましょう"}
-          actionLabel={currentOshi ? "イベントを追加" : "推しを追加"}
-          onPressAction={() => (currentOshi ? handleAdd() : router.push("/oshi/new"))}
-        />
+        <View style={styles.setupHint}>
+          <View style={styles.setupHintCopy}>
+            <Text style={styles.setupHintLabel}>最初の一歩</Text>
+            <Text style={styles.setupHintTitle}>
+              {currentOshi ? "右上の追加から予定を登録できます" : "推しを設定すると記録を絞り込めます"}
+            </Text>
+          </View>
+          {!currentOshi ? (
+            <AppButton title="推しを設定" variant="secondary" compact onPress={() => router.push("/oshi/new")} />
+          ) : null}
+        </View>
       ) : null}
 
-      <CalendarMonthHeader
-        monthLabel={monthLabel}
-        onPressPrev={() => moveMonth(-1)}
-        onPressNext={() => moveMonth(1)}
-      />
+      <View style={styles.calendarCard}>
+        <CalendarMonthHeader
+          monthLabel={monthLabel}
+          onPressPrev={() => moveMonth(-1)}
+          onPressNext={() => moveMonth(1)}
+        />
 
-      <CalendarMonthGrid
-        cells={monthCells}
-        selectedDate={selectedDate}
-        todayKey={todayKey}
-        dayCountMap={dayCountMap}
-        onSelectDate={handleSelectDate}
-      />
+        <CalendarMonthGrid
+          cells={monthCells}
+          selectedDate={selectedDate}
+          todayKey={todayKey}
+          dayCountMap={dayCountMap}
+          onSelectDate={handleSelectDate}
+        />
+      </View>
 
       <CalendarDaySection
         dateLabel={selectedDateLabel}
@@ -166,9 +180,57 @@ export default function EventsListScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: 18
+    gap: 14
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: uiSpacing.md
+  },
+  headerCopy: {
+    flex: 1,
+    gap: 4
   },
   screenTitle: {
     ...uiTextStyles.screenTitle
+  },
+  lead: {
+    ...uiTextStyles.helper,
+    color: uiColors.textSubtle
+  },
+  setupHint: {
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: uiRadii.card,
+    backgroundColor: uiColors.surface,
+    paddingHorizontal: uiSpacing.md,
+    paddingVertical: uiSpacing.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: uiSpacing.sm
+  },
+  setupHintCopy: {
+    flex: 1,
+    gap: 1
+  },
+  setupHintLabel: {
+    ...uiTextStyles.note,
+    color: uiColors.textMuted,
+    fontWeight: "600"
+  },
+  setupHintTitle: {
+    ...uiTextStyles.helper,
+    color: uiColors.text
+  },
+  calendarCard: {
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: uiRadii.card,
+    backgroundColor: uiColors.surface,
+    paddingHorizontal: uiSpacing.md,
+    paddingVertical: uiSpacing.md,
+    gap: uiSpacing.sm
   }
 });

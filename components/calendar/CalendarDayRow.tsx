@@ -25,7 +25,11 @@ export const CalendarDayRow = ({ title, subtitle, value, onPress, isLast = false
         ) : null}
       </View>
       <View style={styles.side}>
-        {value ? <Text style={styles.value}>{value}</Text> : null}
+        {value ? (
+          <Text style={styles.value} numberOfLines={1}>
+            {value}
+          </Text>
+        ) : null}
         {onPress ? <Ionicons name="chevron-forward" size={15} color={uiColors.textMuted} /> : null}
       </View>
     </View>
@@ -72,7 +76,9 @@ const styles = StyleSheet.create({
   side: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5
+    gap: 5,
+    maxWidth: 112,
+    flexShrink: 0
   },
   value: {
     ...uiTextStyles.helper,
@@ -84,4 +90,3 @@ const styles = StyleSheet.create({
     borderRadius: uiRadii.button
   }
 });
-

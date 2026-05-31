@@ -54,8 +54,8 @@ export const CalendarMonthGrid = ({
             onPress={() => onSelectDate(cell.dateKey)}
             style={({ pressed }) => [
               styles.cell,
-              isSelected && styles.selectedCell,
               isToday && styles.todayCell,
+              isSelected && styles.selectedCell,
               pressed && styles.pressedCell
             ]}
           >
@@ -86,12 +86,7 @@ export const CalendarMonthGrid = ({
 
 const styles = StyleSheet.create({
   container: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: uiColors.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: uiColors.border,
-    paddingVertical: uiSpacing.sm,
-    gap: uiSpacing.sm
+    gap: uiSpacing.xs
   },
   weekRow: {
     flexDirection: "row"
@@ -107,14 +102,16 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    rowGap: uiSpacing.xs
+    rowGap: 2
   },
   cell: {
     width: `${100 / 7}%`,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 46,
-    borderRadius: uiRadii.button,
+    minHeight: 40,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "transparent",
     gap: 2
   },
   dayLabel: {
@@ -124,18 +121,19 @@ const styles = StyleSheet.create({
     color: uiColors.textMuted
   },
   selectedCell: {
-    backgroundColor: uiColors.accentSoft
+    backgroundColor: uiColors.accentSoft,
+    borderColor: uiColors.accent
   },
   todayCell: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: uiColors.accent
+    borderColor: uiColors.borderStrong,
+    backgroundColor: uiColors.surface
   },
   todayDayLabel: {
     color: uiColors.accentDark,
     fontWeight: "600"
   },
   selectedDayLabel: {
-    color: uiColors.text,
+    color: uiColors.accentDark,
     fontWeight: "600"
   },
   pressedCell: {
@@ -152,11 +150,11 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: uiRadii.pill,
-    backgroundColor: uiColors.textMuted,
-    opacity: 0.25
+    backgroundColor: uiColors.accent,
+    opacity: 0.5
   },
   selectedDot: {
     backgroundColor: uiColors.accent,
-    opacity: 0.35
+    opacity: 1
   }
 });

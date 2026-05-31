@@ -14,8 +14,8 @@ type Props = {
 };
 
 const groupLabels: Record<CalendarDayGroup["kind"], string> = {
-  planned_event: "予定イベント",
-  event_record: "実績イベント",
+  planned_event: "予定",
+  event_record: "実績",
   expense: "支出",
   goods: "グッズ"
 };
@@ -42,8 +42,11 @@ export const CalendarDaySection = ({ dateLabel, groups, onPressAdd, onPressRow }
 
       {filledGroups.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>この日はまだ記録がありません。</Text>
-          <Text style={styles.emptyDescription}>この日に追加からイベントを作成できます。</Text>
+          <Ionicons name="calendar-outline" size={28} color={uiColors.textMuted} />
+          <View style={styles.emptyCopy}>
+            <Text style={styles.emptyTitle}>この日はまだ記録がありません</Text>
+            <Text style={styles.emptyDescription}>この日にイベント・支出・グッズを追加できます</Text>
+          </View>
         </View>
       ) : (
         <View style={styles.list}>
@@ -82,6 +85,12 @@ export const CalendarDaySection = ({ dateLabel, groups, onPressAdd, onPressRow }
 
 const styles = StyleSheet.create({
   container: {
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: uiRadii.card,
+    backgroundColor: uiColors.surface,
+    paddingHorizontal: uiSpacing.md,
+    paddingVertical: uiSpacing.md,
     gap: uiSpacing.sm
   },
   header: {
@@ -90,7 +99,9 @@ const styles = StyleSheet.create({
     alignItems: "center"
   },
   dateLabel: {
-    ...uiTextStyles.sectionTitle
+    ...uiTextStyles.sectionTitle,
+    flex: 1,
+    paddingRight: uiSpacing.sm
   },
   addButton: {
     minHeight: 30,
@@ -113,16 +124,24 @@ const styles = StyleSheet.create({
     backgroundColor: uiColors.surfaceSoft
   },
   empty: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: uiColors.border,
+    borderRadius: uiRadii.button,
+    backgroundColor: uiColors.surfaceSoft,
+    paddingHorizontal: uiSpacing.md,
     paddingVertical: uiSpacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: uiSpacing.sm
+  },
+  emptyCopy: {
+    flex: 1,
     gap: 2
   },
   emptyTitle: {
     ...uiTextStyles.helper,
     fontWeight: "600",
-    color: uiColors.textSubtle
+    color: uiColors.text
   },
   emptyDescription: {
     ...uiTextStyles.note,
@@ -130,8 +149,7 @@ const styles = StyleSheet.create({
   },
   list: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: uiColors.border
+    borderTopColor: uiColors.border
   },
   group: {
     paddingVertical: uiSpacing.xs
