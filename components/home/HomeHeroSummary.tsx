@@ -68,15 +68,15 @@ const styles = StyleSheet.create({
     gap: 4
   },
   primary: {
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 24,
+    lineHeight: 31,
     fontWeight: "700",
     color: uiColors.text
   },
   primaryCompact: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: "600"
+    fontSize: 24,
+    lineHeight: 31,
+    fontWeight: "700"
   },
   note: {
     ...uiTextStyles.note,

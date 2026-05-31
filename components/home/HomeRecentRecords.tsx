@@ -153,16 +153,20 @@ const styles = StyleSheet.create({
     color: uiColors.textSubtle
   },
   side: {
-    maxWidth: 112,
+    maxWidth: 128,
+    flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "flex-end",
     gap: 4
   },
   value: {
     fontSize: 14,
-    lineHeight: 19,
+    lineHeight: 20,
     color: uiColors.text,
-    fontWeight: "600"
+    fontWeight: "600",
+    flexShrink: 1,
+    textAlign: "right"
   },
   pressed: {
     backgroundColor: uiColors.surfaceSubtle
