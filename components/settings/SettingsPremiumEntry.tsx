@@ -17,7 +17,7 @@ export const SettingsPremiumEntry = ({ currentPlanLabel, onPress }: Props) => (
       <View style={styles.copy}>
         <Text style={styles.title}>プレミアムサービス</Text>
         <Text style={styles.description} numberOfLines={1}>
-          広告表示と登録上限をまとめて調整できます
+          広告非表示と登録上限を管理できます
         </Text>
         <View style={styles.benefitRow}>
           <Text style={styles.benefitPill}>広告を非表示</Text>

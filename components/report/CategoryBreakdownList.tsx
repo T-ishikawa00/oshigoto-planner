@@ -19,7 +19,7 @@ type Props = {
 export const CategoryBreakdownList = ({ items }: Props) => (
   <ReportSectionList title="カテゴリ別内訳">
     {items.length === 0 ? (
-      <ReportEmptyNote text="この月の内訳はまだありません。" />
+      <ReportEmptyNote text="支出を追加すると、カテゴリ別に表示されます。" />
     ) : (
       items.map((item, index) => (
         <View key={item.category} style={[styles.row, index === items.length - 1 && styles.lastRow]}>

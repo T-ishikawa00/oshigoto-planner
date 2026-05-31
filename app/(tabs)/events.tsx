@@ -135,7 +135,7 @@ export default function EventsListScreen() {
           <View style={styles.setupHintCopy}>
             <Text style={styles.setupHintLabel}>最初の一歩</Text>
             <Text style={styles.setupHintTitle}>
-              {currentOshi ? "右上の追加から予定を登録できます" : "推しを設定すると記録を絞り込めます"}
+              {currentOshi ? "右上の追加から予定を登録できます" : "推し別に予定を確認できます"}
             </Text>
           </View>
           {!currentOshi ? (

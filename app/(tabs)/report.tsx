@@ -92,7 +92,7 @@ export default function ReportScreen() {
 
       <ReportSectionList title="イベント別合計">
         {eventTotals.length === 0 ? (
-          <ReportEmptyNote text="この月のイベント別合計はまだありません。" />
+          <ReportEmptyNote text="イベントを登録すると、イベント別に集計できます。" />
         ) : (
           <View style={styles.list}>
             {eventTotals.map((row, index) => {
