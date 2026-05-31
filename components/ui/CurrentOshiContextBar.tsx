@@ -34,7 +34,9 @@ export const CurrentOshiContextBar = ({
           </Text>
         </View>
       </View>
-      <AppButton title={switchLabel} variant="secondary" compact onPress={onPressSwitch} />
+      <View style={styles.strongAction}>
+        <AppButton title={switchLabel} variant="secondary" compact onPress={onPressSwitch} />
+      </View>
     </View>
   ) : (
     <View style={styles.compactContainer}>
@@ -77,19 +79,23 @@ const Avatar = ({ photoUri, name, size }: AvatarProps) => {
 
 const styles = StyleSheet.create({
   strongContainer: {
-    alignItems: "flex-start",
-    backgroundColor: "transparent",
-    borderLeftWidth: 3,
-    borderLeftColor: uiColors.accentSoft,
-    paddingLeft: uiSpacing.md,
-    paddingVertical: uiSpacing.xs,
+    minHeight: 96,
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: uiRadii.card,
+    backgroundColor: uiColors.surface,
+    paddingHorizontal: uiSpacing.md,
+    paddingVertical: uiSpacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: uiSpacing.sm
   },
   strongLeft: {
-    alignSelf: "stretch",
     flexDirection: "row",
     alignItems: "center",
-    gap: uiSpacing.sm
+    gap: uiSpacing.sm,
+    flex: 1
   },
   copy: {
     flex: 1,
@@ -108,6 +114,9 @@ const styles = StyleSheet.create({
   strongNote: {
     ...uiTextStyles.note,
     color: uiColors.textSubtle
+  },
+  strongAction: {
+    flexShrink: 0
   },
   compactContainer: {
     minHeight: 44,
@@ -146,7 +155,7 @@ const styles = StyleSheet.create({
   placeholderAvatar: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: uiColors.surfaceSoft,
+    backgroundColor: uiColors.surfaceSubtle,
     borderWidth: 1,
     borderColor: uiColors.border
   },

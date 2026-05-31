@@ -1,26 +1,35 @@
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FreePlanBannerAd } from "@/components/ads/FreePlanBannerAd";
 import { HomeHeroSummary } from "@/components/home/HomeHeroSummary";
 import { HomeMetricsStrip } from "@/components/home/HomeMetricsStrip";
 import { HomeQuickActions } from "@/components/home/HomeQuickActions";
-import { HomeUpcomingList } from "@/components/home/HomeUpcomingList";
+import {
+  HomeRecentRecords,
+  type HomeRecentRecordItem
+} from "@/components/home/HomeRecentRecords";
 import { CurrentOshiContextBar } from "@/components/ui/CurrentOshiContextBar";
 import { FirstStepGuideCard } from "@/components/ui/FirstStepGuideCard";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { useCurrentOshi } from "@/hooks/use-current-oshi";
 import { useHomeSummary } from "@/hooks/use-home-summary";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
+import {
+  EVENT_STAGE_LABELS,
+  EXPENSE_CATEGORY_LABELS,
+  EXPENSE_ENTRY_TYPE_LABELS,
+  GOODS_STATUS_LABELS
+} from "@/lib/constants/display-labels";
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { formatCurrency } from "@/lib/formatters/currency";
 import { toISODateString } from "@/lib/formatters/date";
 import { selectDefaultEventForOshi } from "@/lib/selectors/event-selectors";
-import { uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiTextStyles } from "@/lib/theme/tokens";
 import { useEventStore } from "@/store/event-store";
+import { useExpenseStore } from "@/store/expense-store";
 import { useGoodsStore } from "@/store/goods-store";
-import { useOshiStore } from "@/store/oshi-store";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,8 +68,8 @@ export default function HomeScreen() {
   const { currentOshi } = useCurrentOshi();
   const { adsRemoved } = usePlanEntitlements();
   const events = useEventStore((state) => state.events);
+  const expenses = useExpenseStore((state) => state.expenses);
   const goodsItems = useGoodsStore((state) => state.goodsItems);
-  const oshis = useOshiStore((state) => state.oshis);
   const todayKey = useMemo(() => toISODateString(new Date()), []);
   const nextEvent = upcomingEvents[0];
 
@@ -77,15 +86,15 @@ export default function HomeScreen() {
   const heroContent = useMemo(() => {
     if (!nextEvent) {
       return {
-        heading: "次のイベント",
+        heading: "次の推し活",
         primary: "まだ予定はありません",
-        note: "次の予定をつくりましょう"
+        note: "イベントを追加すると、ここに次の予定が表示されます"
       };
     }
 
     const dayDiff = getDayDiff(nextEvent.eventDate, todayKey);
     return {
-      heading: "次のイベントまで",
+      heading: "次の推し活",
       primary: dayDiff === 0 ? "今日です" : `あと${dayDiff}日`,
       note: `${formatDateNote(nextEvent.eventDate)} ・ ${nextEvent.title}`
     };
@@ -121,20 +130,79 @@ export default function HomeScreen() {
     [currentOshiId, goodsItems, monthKey]
   );
 
-  const upcomingItems = upcomingEvents.slice(0, 3).map((event) => ({
-    id: event.id,
-    eventDate: event.eventDate,
-    title: event.title,
-    oshiName: oshis.find((oshi) => oshi.id === event.oshiId)?.name,
-    stage: event.stage,
-    onPress: () => router.push(`/events/${event.id}`)
-  }));
+  const recentRecords = useMemo<HomeRecentRecordItem[]>(() => {
+    if (!currentOshiId) {
+      return [];
+    }
+
+    const recentEvents = events
+      .filter((event) => !event.isArchived && event.oshiId === currentOshiId)
+      .map((event) => ({
+        sortAt: event.updatedAt,
+        item: {
+          id: `event-${event.id}`,
+          icon: "calendar-outline" as const,
+          title: event.title,
+          meta: `イベント ・ ${formatDateNote(event.eventDate)}`,
+          value: EVENT_STAGE_LABELS[event.stage],
+          onPress: () => router.push(`/events/${event.id}`)
+        }
+      }));
+
+    const recentExpenses = expenses
+      .filter((expense) => expense.oshiId === currentOshiId)
+      .map((expense) => ({
+        sortAt: expense.updatedAt,
+        item: {
+          id: `expense-${expense.id}`,
+          icon: "wallet-outline" as const,
+          title: EXPENSE_CATEGORY_LABELS[expense.category],
+          meta: `${EXPENSE_ENTRY_TYPE_LABELS[expense.entryType]} ・ ${formatDateNote(expense.spentOn)}`,
+          value:
+            expense.entryType === "refund"
+              ? `+${formatCurrency(expense.amount)}`
+              : formatCurrency(expense.amount),
+          onPress: expense.eventId
+            ? () => router.push(`/events/${expense.eventId}/expense/${expense.id}/edit`)
+            : undefined
+        }
+      }));
+
+    const recentGoods = goodsItems
+      .filter((item) => item.oshiId === currentOshiId)
+      .map((item) => ({
+        sortAt: item.updatedAt,
+        item: {
+          id: `goods-${item.id}`,
+          icon: "bag-outline" as const,
+          title: item.name,
+          meta: `グッズ ・ ${GOODS_STATUS_LABELS[item.status]}`,
+          value:
+            typeof item.actualPrice === "number"
+              ? formatCurrency(item.actualPrice)
+              : typeof item.plannedPrice === "number"
+                ? formatCurrency(item.plannedPrice)
+                : undefined,
+          onPress: item.eventId
+            ? () => router.push(`/events/${item.eventId}/goods/${item.id}/edit`)
+            : undefined
+        }
+      }));
+
+    return [...recentEvents, ...recentExpenses, ...recentGoods]
+      .sort((a, b) => b.sortAt.localeCompare(a.sortAt))
+      .slice(0, 3)
+      .map((record) => record.item);
+  }, [currentOshiId, events, expenses, goodsItems]);
 
   const showFirstStepGuide = !currentOshi || scopedEvents.length === 0;
 
   return (
     <ScreenContainer contentStyle={styles.content}>
-      <Text style={styles.screenTitle}>ホーム</Text>
+      <View style={styles.header}>
+        <Text style={styles.screenTitle}>ホーム</Text>
+        <Text style={styles.lead}>今日の推し活を確認しましょう</Text>
+      </View>
 
       <CurrentOshiContextBar
         variant="strong"
@@ -158,7 +226,16 @@ export default function HomeScreen() {
         isPrimaryCompact={!nextEvent}
       />
 
+      <HomeMetricsStrip
+        items={[
+          { label: "支出", value: formatCurrency(monthlyExpenseTotal), icon: "wallet-outline" },
+          { label: "イベント", value: `${monthlyEventCount}件`, icon: "calendar-outline" },
+          { label: "グッズ", value: `${monthlyGoodsCount}件`, icon: "bag-outline" }
+        ]}
+      />
+
       <HomeQuickActions
+        primaryAction={showFirstStepGuide ? null : "event"}
         onAddEvent={() => router.push("/events/new")}
         onAddExpense={() => {
           if (!addTargetEvent) {
@@ -176,14 +253,14 @@ export default function HomeScreen() {
         }}
       />
 
-      <HomeUpcomingList items={upcomingItems} />
-
-      <HomeMetricsStrip
-        items={[
-          { label: "イベント", value: `${monthlyEventCount}件` },
-          { label: "支出", value: formatCurrency(monthlyExpenseTotal) },
-          { label: "グッズ", value: `${monthlyGoodsCount}件` }
-        ]}
+      <HomeRecentRecords
+        items={recentRecords}
+        emptyTitle="まだ記録がありません"
+        emptyDescription={
+          currentOshi
+            ? "イベント・支出・グッズを追加するとここに表示されます"
+            : "まずは推しを追加すると、記録をまとめて確認できます"
+        }
       />
 
       {SHOW_MONETIZATION_FEATURES && !adsRemoved ? <FreePlanBannerAd /> : null}
@@ -195,9 +272,16 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingVertical: 18,
-    gap: 18
+    gap: 16
+  },
+  header: {
+    gap: 4
   },
   screenTitle: {
     ...uiTextStyles.screenTitle
+  },
+  lead: {
+    ...uiTextStyles.helper,
+    color: uiColors.textSubtle
   }
 });

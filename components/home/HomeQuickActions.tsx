@@ -8,15 +8,26 @@ type Props = {
   onAddEvent: () => void;
   onAddExpense: () => void;
   onAddGoods: () => void;
+  primaryAction?: "event" | null;
 };
 
-export const HomeQuickActions = ({ onAddEvent, onAddExpense, onAddGoods }: Props) => (
+export const HomeQuickActions = ({
+  onAddEvent,
+  onAddExpense,
+  onAddGoods,
+  primaryAction = "event"
+}: Props) => (
   <View style={styles.section}>
-    <Text style={styles.title}>さっと操作</Text>
+    <Text style={styles.title}>すぐ記録する</Text>
     <View style={styles.actions}>
-      <ActionChip icon="calendar-outline" label="イベント追加" onPress={onAddEvent} variant="primary" />
-      <ActionChip icon="wallet-outline" label="支出追加" onPress={onAddExpense} />
-      <ActionChip icon="gift-outline" label="グッズ追加" onPress={onAddGoods} />
+      <ActionChip
+        icon="calendar-outline"
+        label="イベント"
+        onPress={onAddEvent}
+        variant={primaryAction === "event" ? "primary" : "secondary"}
+      />
+      <ActionChip icon="wallet-outline" label="支出" onPress={onAddExpense} />
+      <ActionChip icon="bag-outline" label="グッズ" onPress={onAddGoods} />
     </View>
   </View>
 );
@@ -60,9 +71,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
-    minHeight: 34,
-    borderRadius: uiRadii.pill
+    gap: 6,
+    minHeight: 48,
+    borderRadius: uiRadii.button,
+    paddingHorizontal: uiSpacing.sm
   },
   primaryChip: {
     borderWidth: 1,
@@ -70,13 +82,13 @@ const styles = StyleSheet.create({
     backgroundColor: uiColors.accent
   },
   secondaryChip: {
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: uiColors.border,
     backgroundColor: uiColors.surface
   },
   chipLabel: {
-    ...uiTextStyles.note,
-    color: uiColors.textSubtle,
+    ...uiTextStyles.helper,
+    color: uiColors.text,
     fontWeight: "600"
   },
   primaryChipLabel: {

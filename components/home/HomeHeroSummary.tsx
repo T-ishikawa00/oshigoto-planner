@@ -1,6 +1,7 @@
+import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
-import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 type Props = {
   heading: string;
@@ -16,41 +17,64 @@ export const HomeHeroSummary = ({
   isPrimaryCompact = false
 }: Props) => (
   <View style={styles.container}>
-    <Text style={styles.heading}>{heading}</Text>
-    <Text
-      style={[styles.primary, isPrimaryCompact && styles.primaryCompact]}
-      numberOfLines={1}
-    >
-      {primary}
-    </Text>
-    <Text style={styles.note} numberOfLines={1}>
-      {note}
-    </Text>
+    <View style={styles.header}>
+      <View style={styles.iconWrap}>
+        <Ionicons name="calendar-outline" size={18} color={uiColors.accentDark} />
+      </View>
+      <Text style={styles.heading}>{heading}</Text>
+    </View>
+    <View style={styles.body}>
+      <Text
+        style={[styles.primary, isPrimaryCompact && styles.primaryCompact]}
+        numberOfLines={1}
+      >
+        {primary}
+      </Text>
+      <Text style={styles.note} numberOfLines={2}>
+        {note}
+      </Text>
+    </View>
   </View>
 );
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "transparent",
-    borderLeftWidth: 3,
-    borderLeftColor: uiColors.accentSoft,
-    paddingLeft: uiSpacing.md,
-    paddingVertical: uiSpacing.xs,
-    gap: 4
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: uiRadii.cardLarge,
+    backgroundColor: uiColors.surface,
+    paddingHorizontal: uiSpacing.lg,
+    paddingVertical: uiSpacing.lg,
+    gap: uiSpacing.md
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: uiSpacing.sm
+  },
+  iconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: uiRadii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: uiColors.accentSoft
   },
   heading: {
-    ...uiTextStyles.helper,
-    fontWeight: "600",
-    color: uiColors.textSubtle
+    ...uiTextStyles.cardTitle,
+    color: uiColors.text
+  },
+  body: {
+    gap: 4
   },
   primary: {
-    ...uiTextStyles.metric,
+    ...uiTextStyles.metricHero,
     fontWeight: "600",
     color: uiColors.text
   },
   primaryCompact: {
-    fontSize: 21,
-    lineHeight: 26
+    fontSize: 22,
+    lineHeight: 28
   },
   note: {
     ...uiTextStyles.note,

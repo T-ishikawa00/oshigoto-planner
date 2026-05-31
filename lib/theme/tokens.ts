@@ -1,40 +1,41 @@
 import type { TextStyle, ViewStyle } from "react-native";
 
 export const uiColors = {
-  background: "#FFFDFE",
-  backgroundSoft: "#FFF2F7",
+  background: "#FFFDF9",
+  backgroundSoft: "#FFF7F1",
 
   surface: "#FFFFFF",
-  surfaceSoft: "#FFF7FA",
-  surfaceTint: "#FFF2F7",
+  surfaceSubtle: "#FFF7F1",
+  surfaceSoft: "#FFF7F1",
+  surfaceTint: "#FFF1EA",
   surfaceAlt: "#FFFFFF",
-  supportSurface: "#FFF7FA",
+  supportSurface: "#FFF7F1",
 
-  border: "#F2E5EC",
-  borderStrong: "#EBD4DF",
+  border: "#EFE7E1",
+  borderStrong: "#E6D8CF",
 
-  text: "#241B24",
-  textSubtle: "#7D6E79",
-  textMuted: "#B7AAB2",
+  text: "#2F2A28",
+  textSubtle: "#6F6560",
+  textMuted: "#9B918B",
   textOnAccent: "#FFFFFF",
 
-  accent: "#FF6FAE",
-  accentDark: "#F25599",
-  accentPressed: "#F25599",
-  accentSoft: "#FFE4EF",
-  accentSoft2: "#FFF2F7",
-  secondaryAccent: "#FF6FAE",
-  lavenderSoft: "#FFF2F7",
+  accent: "#F9733D",
+  accentDark: "#D95B2B",
+  accentPressed: "#E8612F",
+  accentSoft: "#FFF1EA",
+  accentSoft2: "#FFF7F1",
+  secondaryAccent: "#F9733D",
+  lavenderSoft: "#FFF7F1",
 
-  success: "#9B7F92",
-  successSoft: "#FFF2F7",
-  warning: "#A78797",
-  warningSoft: "#FFF2F7",
-  danger: "#F45B86",
-  dangerSoft: "#FFE9F1",
-  dangerText: "#F45B86",
+  success: "#557C5B",
+  successSoft: "#EEF7F0",
+  warning: "#9A6A2D",
+  warningSoft: "#FFF6E6",
+  danger: "#D94F4F",
+  dangerSoft: "#FFF0F0",
+  dangerText: "#C94141",
 
-  overlay: "rgba(36, 27, 36, 0.22)"
+  overlay: "rgba(47, 42, 40, 0.22)"
 } as const;
 
 export const uiSpacing = {
@@ -51,10 +52,12 @@ export const uiSpacing = {
 } as const;
 
 export const uiRadii = {
-  heroCard: 20,
-  card: 16,
-  supportCard: 16,
-  button: 12,
+  heroCard: 22,
+  card: 18,
+  cardLarge: 22,
+  supportCard: 18,
+  button: 14,
+  input: 14,
   pill: 999
 } as const;
 

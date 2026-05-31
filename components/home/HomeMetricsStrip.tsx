@@ -1,10 +1,13 @@
+import { Ionicons } from "@expo/vector-icons";
+import { type ComponentProps } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
+import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
 type MetricItem = {
   label: string;
   value: string;
+  icon: ComponentProps<typeof Ionicons>["name"];
 };
 
 type Props = {
@@ -17,8 +20,18 @@ export const HomeMetricsStrip = ({ items }: Props) => (
     <View style={styles.strip}>
       {items.map((item, index) => (
         <View key={item.label} style={[styles.metricItem, index > 0 && styles.metricDivider]}>
+          <View style={styles.iconWrap}>
+            <Ionicons name={item.icon} size={18} color={uiColors.accentDark} />
+          </View>
           <Text style={styles.metricLabel}>{item.label}</Text>
-          <Text style={styles.metricValue}>{item.value}</Text>
+          <Text
+            style={styles.metricValue}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+          >
+            {item.value}
+          </Text>
         </View>
       ))}
     </View>
@@ -36,16 +49,17 @@ const styles = StyleSheet.create({
   },
   strip: {
     flexDirection: "row",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: uiColors.border
+    borderWidth: 1,
+    borderColor: uiColors.border,
+    borderRadius: uiRadii.card,
+    backgroundColor: uiColors.surface
   },
   metricItem: {
     flex: 1,
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "center",
-    gap: 2,
-    paddingVertical: uiSpacing.xs,
+    gap: 4,
+    paddingVertical: uiSpacing.md,
     paddingHorizontal: uiSpacing.sm
   },
   metricDivider: {
@@ -54,11 +68,19 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     ...uiTextStyles.note,
-    color: uiColors.textMuted
+    color: uiColors.textSubtle
   },
   metricValue: {
-    ...uiTextStyles.helper,
-    color: uiColors.textSubtle,
+    ...uiTextStyles.metric,
+    color: uiColors.text,
     fontWeight: "600"
+  },
+  iconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: uiRadii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: uiColors.accentSoft
   }
 });
