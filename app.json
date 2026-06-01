@@ -3,7 +3,7 @@
     "name": "推しごと手帳",
     "slug": "oshikatsu-manager",
     "scheme": "oshikatsumanager",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ojip.oshikatsumanager",
-      "buildNumber": "9"
+      "buildNumber": "10"
     },
     "android": {},
     "plugins": [
