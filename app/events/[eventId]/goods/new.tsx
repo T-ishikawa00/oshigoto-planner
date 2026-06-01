@@ -6,6 +6,7 @@ import { GoodsFormFields } from "@/components/forms/GoodsFormFields";
 import { AppButton } from "@/components/ui/AppButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
+import { useFormBackGuard } from "@/components/ui/useFormBackGuard";
 import { validateGoodsInput } from "@/lib/validators/goods-validator";
 import { useEventStore } from "@/store/event-store";
 import { useGoodsStore } from "@/store/goods-store";
@@ -24,10 +25,27 @@ export default function NewGoodsScreen() {
   const [actualPrice, setActualPrice] = useState<number | undefined>(undefined);
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isDirty =
+    name.trim().length > 0 ||
+    status !== "planned" ||
+    plannedPrice !== undefined ||
+    actualPrice !== undefined ||
+    note.trim().length > 0;
+  const { allowNextNavigation, handleBack } = useFormBackGuard({
+    fallbackHref: event ? `/events/${event.id}` : "/events",
+    isDirty
+  });
 
   if (!event) {
     return (
       <ScreenContainer>
+        <Stack.Screen
+          options={{
+            headerLeft: () => (
+              <AppButton title="戻る" onPress={handleBack} variant="tertiary" compact />
+            )
+          }}
+        />
         <EmptyState title="イベントが見つかりません" />
       </ScreenContainer>
     );
@@ -53,6 +71,7 @@ export default function NewGoodsScreen() {
       actualPrice,
       note
     });
+    allowNextNavigation();
     router.replace(`/events/${event.id}`);
   };
 
@@ -60,6 +79,9 @@ export default function NewGoodsScreen() {
     <ScreenContainer>
       <Stack.Screen
         options={{
+          headerLeft: () => (
+            <AppButton title="戻る" onPress={handleBack} variant="tertiary" compact />
+          ),
           headerRight: () => (
             <AppButton title="保存" onPress={onSubmit} variant="tertiary" compact disabled={isSubmitting} />
           )
