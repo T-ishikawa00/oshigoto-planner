@@ -106,6 +106,10 @@ export default function EventsListScreen() {
   };
 
   const handleAdd = () => {
+    if (!currentOshi) {
+      router.push("/oshi/new?returnTo=/events");
+      return;
+    }
     if (!canCreateMoreEvent) {
       openUpgradePrompt("event_limit");
       return;
@@ -120,7 +124,7 @@ export default function EventsListScreen() {
           <Text style={styles.screenTitle}>カレンダー</Text>
           <Text style={styles.lead}>推し活の予定と記録を確認できます</Text>
         </View>
-        <AppButton title="＋ 追加" compact onPress={handleAdd} />
+        <AppButton title={currentOshi ? "＋ イベント" : "推しを設定"} compact onPress={handleAdd} />
       </View>
 
       <CurrentOshiContextBar
@@ -135,11 +139,16 @@ export default function EventsListScreen() {
           <View style={styles.setupHintCopy}>
             <Text style={styles.setupHintLabel}>最初の一歩</Text>
             <Text style={styles.setupHintTitle}>
-              {currentOshi ? "右上の追加から予定を登録できます" : "推し別に予定を確認できます"}
+              {currentOshi ? "右上のイベント追加から予定を登録できます" : "推し別に予定を確認できます"}
             </Text>
           </View>
           {!currentOshi ? (
-            <AppButton title="推しを設定" variant="secondary" compact onPress={() => router.push("/oshi/new")} />
+            <AppButton
+              title="推しを設定"
+              variant="secondary"
+              compact
+              onPress={() => router.push("/oshi/new?returnTo=/events")}
+            />
           ) : null}
         </View>
       ) : null}
@@ -165,6 +174,12 @@ export default function EventsListScreen() {
         groups={dayGroups}
         onPressAdd={handleAdd}
         onPressRow={(route) => router.push(route as never)}
+        addLabel={currentOshi ? "イベント追加" : "推しを設定"}
+        emptyDescription={
+          currentOshi
+            ? "この日にイベントを追加できます。支出・グッズはイベント詳細から記録できます"
+            : "先に推しを設定すると、この日にイベントを追加できます"
+        }
       />
 
       {SHOW_MONETIZATION_FEATURES && !adsRemoved ? <FreePlanBannerAd /> : null}

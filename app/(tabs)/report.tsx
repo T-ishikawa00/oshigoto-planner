@@ -15,6 +15,8 @@ import { useCurrentOshi } from "@/hooks/use-current-oshi";
 import { usePlanEntitlements } from "@/hooks/use-plan-entitlements";
 import { SHOW_MONETIZATION_FEATURES } from "@/lib/constants/release-mode";
 import { formatCurrency } from "@/lib/formatters/currency";
+import { toISODateString } from "@/lib/formatters/date";
+import { selectDefaultEventForOshi } from "@/lib/selectors/event-selectors";
 import {
   selectMonthlyCategoryBreakdown,
   selectMonthlyEventTotals,
@@ -32,6 +34,7 @@ export default function ReportScreen() {
   const reportMonth = useUiStore((state) => state.reportMonth);
   const setReportMonth = useUiStore((state) => state.setReportMonth);
   const { adsRemoved } = usePlanEntitlements();
+  const todayKey = useMemo(() => toISODateString(new Date()), []);
 
   const scopedExpenses = useMemo(
     () => (currentOshiId ? expenses.filter((expense) => expense.oshiId === currentOshiId) : []),
@@ -48,6 +51,34 @@ export default function ReportScreen() {
     () => new Set(scopedEvents.map((event) => event.id)),
     [scopedEvents]
   );
+  const addTargetEvent = useMemo(
+    () => selectDefaultEventForOshi(events, currentOshiId, todayKey),
+    [currentOshiId, events, todayKey]
+  );
+
+  const reportGuide = useMemo(() => {
+    if (!currentOshi) {
+      return {
+        title: "まずは推しを設定しましょう",
+        actionLabel: "推しを追加",
+        onPress: () => router.push("/oshi/new?returnTo=/report")
+      };
+    }
+
+    if (!addTargetEvent) {
+      return {
+        title: "支出を記録するために、先にイベントを登録しましょう",
+        actionLabel: "イベントを追加",
+        onPress: () => router.push("/events/new")
+      };
+    }
+
+    return {
+      title: "支出を追加するとレポートに反映されます",
+      actionLabel: "支出を追加",
+      onPress: () => router.push(`/events/${addTargetEvent.id}/expense/new`)
+    };
+  }, [addTargetEvent, currentOshi]);
 
   return (
     <ScreenContainer contentStyle={styles.content}>
@@ -62,9 +93,9 @@ export default function ReportScreen() {
 
       {!currentOshi || scopedExpenses.length === 0 ? (
         <FirstStepGuideCard
-          title={currentOshi ? "最初のイベントを登録しましょう" : "まずは推しを設定しましょう"}
-          actionLabel={currentOshi ? "イベントを追加" : "推しを追加"}
-          onPressAction={() => router.push(currentOshi ? "/events/new" : "/oshi/new")}
+          title={reportGuide.title}
+          actionLabel={reportGuide.actionLabel}
+          onPressAction={reportGuide.onPress}
         />
       ) : null}
 
@@ -92,7 +123,7 @@ export default function ReportScreen() {
 
       <ReportSectionList title="イベント別合計">
         {eventTotals.length === 0 ? (
-          <ReportEmptyNote text="イベントを登録すると、イベント別に集計できます。" />
+          <ReportEmptyNote text="イベントに紐づく支出を追加すると、イベント別に集計できます。" />
         ) : (
           <View style={styles.list}>
             {eventTotals.map((row, index) => {

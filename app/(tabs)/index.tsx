@@ -195,7 +195,8 @@ export default function HomeScreen() {
       .map((record) => record.item);
   }, [currentOshiId, events, expenses, goodsItems]);
 
-  const showFirstStepGuide = !currentOshi || scopedEvents.length === 0;
+  const hasCurrentOshiEvents = scopedEvents.length > 0;
+  const showFirstStepGuide = !currentOshi || !hasCurrentOshiEvents;
 
   return (
     <ScreenContainer contentStyle={styles.content}>
@@ -215,7 +216,7 @@ export default function HomeScreen() {
         <FirstStepGuideCard
           title={currentOshi ? "最初のイベントを登録しましょう" : "まずは推しを追加しましょう"}
           actionLabel={currentOshi ? "イベントを追加" : "推しを追加"}
-          onPressAction={() => router.push(currentOshi ? "/events/new" : "/oshi/new")}
+          onPressAction={() => router.push(currentOshi ? "/events/new" : "/oshi/new?returnTo=/")}
         />
       ) : null}
 
@@ -230,28 +231,30 @@ export default function HomeScreen() {
         items={[
           { label: "支出", value: formatCurrency(monthlyExpenseTotal), icon: "wallet-outline" },
           { label: "イベント", value: `${monthlyEventCount}件`, icon: "calendar-outline" },
-          { label: "グッズ", value: `${monthlyGoodsCount}件`, icon: "bag-outline" }
+          { label: "購入済みグッズ", value: `${monthlyGoodsCount}件`, icon: "bag-outline" }
         ]}
       />
 
-      <HomeQuickActions
-        primaryAction={showFirstStepGuide ? null : "event"}
-        onAddEvent={() => router.push("/events/new")}
-        onAddExpense={() => {
-          if (!addTargetEvent) {
-            router.push("/events/new");
-            return;
-          }
-          router.push(`/events/${addTargetEvent.id}/expense/new`);
-        }}
-        onAddGoods={() => {
-          if (!addTargetEvent) {
-            router.push("/events/new");
-            return;
-          }
-          router.push(`/events/${addTargetEvent.id}/goods/new`);
-        }}
-      />
+      {currentOshi && hasCurrentOshiEvents ? (
+        <HomeQuickActions
+          primaryAction="event"
+          onAddEvent={() => router.push("/events/new")}
+          onAddExpense={() => {
+            if (!addTargetEvent) {
+              router.push("/events/new");
+              return;
+            }
+            router.push(`/events/${addTargetEvent.id}/expense/new`);
+          }}
+          onAddGoods={() => {
+            if (!addTargetEvent) {
+              router.push("/events/new");
+              return;
+            }
+            router.push(`/events/${addTargetEvent.id}/goods/new`);
+          }}
+        />
+      ) : null}
 
       <HomeRecentRecords
         items={recentRecords}

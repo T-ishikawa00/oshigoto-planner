@@ -16,10 +16,8 @@ export const RewardedAdPointCard = ({ todayAdWatchCount, onEarnedReward }: Props
     enabled: !reachedLimit,
     onEarnedReward
   });
-
-  if (!reachedLimit && !rewardedAd.isReady) {
-    return null;
-  }
+  const isAdPreparing = !reachedLimit && !rewardedAd.isReady;
+  const isCtaDisabled = reachedLimit || isAdPreparing;
 
   return (
     <View style={styles.container}>
@@ -32,23 +30,29 @@ export const RewardedAdPointCard = ({ todayAdWatchCount, onEarnedReward }: Props
             );
           }
         }}
-        disabled={reachedLimit || !rewardedAd.isReady}
+        disabled={isCtaDisabled}
         style={({ pressed }) => [
           styles.cta,
-          (reachedLimit || !rewardedAd.isReady) && styles.ctaDisabled,
+          isCtaDisabled && styles.ctaDisabled,
           pressed && !reachedLimit && rewardedAd.isReady && styles.ctaPressed
         ]}
       >
-        <Text style={[styles.ctaSmall, (reachedLimit || !rewardedAd.isReady) && styles.ctaTextDisabled]}>
-          広告を見て
+        <Text style={[styles.ctaSmall, isCtaDisabled && styles.ctaTextDisabled]}>
+          {isAdPreparing ? "広告を準備しています" : "広告を見て"}
         </Text>
-        <Text style={[styles.ctaText, (reachedLimit || !rewardedAd.isReady) && styles.ctaTextDisabled]}>
-          {reachedLimit ? "本日の上限に達しました" : "応援ポイントを受け取る"}
+        <Text style={[styles.ctaText, isCtaDisabled && styles.ctaTextDisabled]}>
+          {reachedLimit
+            ? "本日の上限に達しました"
+            : isAdPreparing
+              ? "時間をおいて再度お試しください"
+              : "応援ポイントを受け取る"}
         </Text>
       </Pressable>
 
       <Text style={styles.description}>
-        1回{AD_WATCH_POINT_AMOUNT}pt・1日{DAILY_AD_WATCH_LIMIT}回まで
+        {isAdPreparing
+          ? "広告が読み込めると応援ポイントを受け取れます"
+          : `1回${AD_WATCH_POINT_AMOUNT}pt・1日${DAILY_AD_WATCH_LIMIT}回まで`}
       </Text>
 
       <View style={styles.remainingRow}>

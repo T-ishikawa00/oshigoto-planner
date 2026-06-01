@@ -1,5 +1,5 @@
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
 
@@ -12,12 +12,21 @@ import { validateOshiInput } from "@/lib/validators/oshi-validator";
 import { useOshiStore } from "@/store/oshi-store";
 import { useUiStore } from "@/store/ui-store";
 
+const VALID_RETURN_TO = new Set(["/", "/events", "/report", "/settings", "/oshi"]);
+
+const resolveReturnTo = (value: string | string[] | undefined): string => {
+  const route = Array.isArray(value) ? value[0] : value;
+  return route && VALID_RETURN_TO.has(route) ? route : "/oshi";
+};
+
 export default function NewOshiScreen() {
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const createOshi = useOshiStore((state) => state.createOshi);
   const { canCreateMoreOshi } = usePlanEntitlements();
   const upgradePrompt = useUiStore((state) => state.upgradePrompt);
   const openUpgradePrompt = useUiStore((state) => state.openUpgradePrompt);
   const closeUpgradePrompt = useUiStore((state) => state.closeUpgradePrompt);
+  const resolvedReturnTo = resolveReturnTo(returnTo);
 
   const [name, setName] = useState("");
   const [photoUri, setPhotoUri] = useState("");
@@ -60,7 +69,7 @@ export default function NewOshiScreen() {
       groupName,
       memo
     });
-    router.replace("/oshi");
+    router.replace(resolvedReturnTo as never);
   };
 
   return (

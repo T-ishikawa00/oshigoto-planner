@@ -90,9 +90,16 @@ export default function PlanScreen() {
   const hasFetchedOfferings =
     offerings.lastFetchedAt !== null && offerings.lastFetchedAt !== undefined;
   const isBusy = isLoading || pendingAction !== null;
+  const isPaidPlan = effectivePlan !== "free";
   const canPurchasePackage = (planPackage: PlanPackageSnapshot | null) =>
-    isConfigured && planPackage !== null && !isBusy;
+    !isPaidPlan && isConfigured && planPackage !== null && !isBusy;
   const canRestore = isConfigured && !isBusy;
+  const premiumSectionSubtitle =
+    effectivePlan === "premium"
+      ? "Premium利用中です。購入済みプランの管理はApp Storeで行います"
+      : effectivePlan === "pro"
+        ? "既存Pro利用中のため、Premium購入は不要です"
+        : "自動更新サブスクリプションです";
 
   let purchaseStatusText = "商品情報を取得済みです。";
   if (pendingAction === "restore") {
@@ -158,11 +165,13 @@ export default function PlanScreen() {
       <Text style={styles.screenTitle}>プラン</Text>
 
       <CurrentPlanCard planState={planState} effectivePlan={effectivePlan} />
-      <SectionBlock title="Premium" subtitle="自動更新サブスクリプションです">
+      <SectionBlock title="Premium" subtitle={premiumSectionSubtitle}>
         <View style={styles.planList}>
           {premiumPurchaseOptions.map((option) => {
             const planPackage = findPlanPackage(availablePackages, option.packageIdentifier);
             const isPending = pendingAction === option.packageIdentifier;
+            const paidPlanButtonTitle =
+              effectivePlan === "premium" ? "Premium利用中" : "Pro利用中のため購入不要";
 
             return (
               <View key={option.packageIdentifier} style={styles.planOption}>
@@ -173,7 +182,9 @@ export default function PlanScreen() {
                 <Text style={styles.planBenefit}>{option.benefitText}</Text>
                 <AppButton
                   title={
-                    isPending
+                    isPaidPlan
+                      ? paidPlanButtonTitle
+                      : isPending
                       ? `${option.title}を購入中`
                       : getPurchaseButtonTitle(option.buttonLabel, planPackage)
                   }

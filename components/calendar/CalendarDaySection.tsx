@@ -11,6 +11,8 @@ type Props = {
   groups: CalendarDayGroup[];
   onPressAdd: () => void;
   onPressRow: (route: string) => void;
+  addLabel?: string;
+  emptyDescription?: string;
 };
 
 const groupLabels: Record<CalendarDayGroup["kind"], string> = {
@@ -27,7 +29,14 @@ const groupChipTone: Record<CalendarDayGroup["kind"], { bg: string; fg: string }
   goods: { bg: uiColors.accentSoft2, fg: uiColors.accentDark }
 };
 
-export const CalendarDaySection = ({ dateLabel, groups, onPressAdd, onPressRow }: Props) => {
+export const CalendarDaySection = ({
+  dateLabel,
+  groups,
+  onPressAdd,
+  onPressRow,
+  addLabel = "イベント追加",
+  emptyDescription = "この日にイベントを追加できます"
+}: Props) => {
   const filledGroups = groups.filter((group) => group.items.length > 0);
 
   return (
@@ -36,7 +45,7 @@ export const CalendarDaySection = ({ dateLabel, groups, onPressAdd, onPressRow }
         <Text style={styles.dateLabel}>{dateLabel}</Text>
         <Pressable style={({ pressed }) => [styles.addButton, pressed && styles.pressed]} onPress={onPressAdd}>
           <Ionicons name="add" size={15} color={uiColors.accentDark} />
-          <Text style={styles.addButtonText}>この日に追加</Text>
+          <Text style={styles.addButtonText}>{addLabel}</Text>
         </Pressable>
       </View>
 
@@ -45,7 +54,7 @@ export const CalendarDaySection = ({ dateLabel, groups, onPressAdd, onPressRow }
           <Ionicons name="calendar-outline" size={28} color={uiColors.textMuted} />
           <View style={styles.emptyCopy}>
             <Text style={styles.emptyTitle}>この日はまだ記録がありません</Text>
-            <Text style={styles.emptyDescription}>この日にイベント・支出・グッズを追加できます</Text>
+            <Text style={styles.emptyDescription}>{emptyDescription}</Text>
           </View>
         </View>
       ) : (

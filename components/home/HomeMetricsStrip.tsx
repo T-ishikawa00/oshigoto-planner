@@ -23,7 +23,15 @@ export const HomeMetricsStrip = ({ items }: Props) => (
           <View style={styles.iconWrap}>
             <Ionicons name={item.icon} size={18} color={uiColors.accentDark} />
           </View>
-          <Text style={styles.metricLabel}>{item.label}</Text>
+          <Text
+            style={styles.metricLabel}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.78}
+            maxFontSizeMultiplier={1.05}
+          >
+            {item.label}
+          </Text>
           <Text
             style={styles.metricValue}
             numberOfLines={1}

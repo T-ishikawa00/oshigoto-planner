@@ -25,7 +25,7 @@ export const EventQuickActions = ({
         <AppButton title="支出を追加" onPress={onAddExpense} variant="primary" compact fullWidth />
       </View>
       <View style={styles.actionCell}>
-        <AppButton title="グッズを追加" onPress={onAddGoods} variant="primary" compact fullWidth />
+        <AppButton title="グッズを追加" onPress={onAddGoods} variant="secondary" compact fullWidth />
       </View>
       <View style={styles.actionCell}>
         <AppButton title="イベント編集" onPress={onEditEvent} variant="secondary" compact fullWidth />
