@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { router } from "expo-router";
-import { Alert, Linking, StyleSheet, Text } from "react-native";
+import { Alert, StyleSheet, Text } from "react-native";
 
 import { FreePlanBannerAd } from "@/components/ads/FreePlanBannerAd";
 import { SettingsPremiumEntry } from "@/components/settings/SettingsPremiumEntry";
@@ -13,15 +13,8 @@ import {
   SHOW_MONETIZATION_FEATURES,
   SHOW_NOTIFICATION_SETTINGS
 } from "@/lib/constants/release-mode";
-import { PRIVACY_POLICY_URL, SUPPORT_URL, TERMS_URL } from "@/lib/constants/support-links";
 import { uiTextStyles } from "@/lib/theme/tokens";
 import { usePlanStore } from "@/store/plan-store";
-
-const openExternalUrl = (url: string, title: string) => {
-  void Linking.openURL(url).catch(() => {
-    Alert.alert(title, "ページを開けませんでした。時間をおいて再度お試しください。");
-  });
-};
 
 export default function SettingsScreen() {
   const planState = usePlanStore((state) => state.planState);
@@ -94,19 +87,9 @@ export default function SettingsScreen() {
           onPress={() =>
             Alert.alert(
               "推しごと手帳",
-              `推し活の予定、支出、グッズを端末内で管理するアプリです。\n\nサポート情報: ${SUPPORT_URL}`
+              "推し活の予定、支出、グッズを端末内で管理するアプリです。"
             )
           }
-        />
-        <SettingsRowItem
-          icon="document-text-outline"
-          label="利用規約"
-          onPress={() => openExternalUrl(TERMS_URL, "利用規約")}
-        />
-        <SettingsRowItem
-          icon="shield-checkmark-outline"
-          label="プライバシーポリシー"
-          onPress={() => openExternalUrl(PRIVACY_POLICY_URL, "プライバシーポリシー")}
         />
         <SettingsRowItem icon="code-slash-outline" label="バージョン" value={version} isLast />
       </SettingsSectionList>

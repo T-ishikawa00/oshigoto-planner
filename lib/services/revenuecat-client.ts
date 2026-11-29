@@ -27,12 +27,6 @@ import type {
   PlanPackageSnapshot
 } from "@/types/plan";
 
-declare const process: {
-  env?: {
-    EXPO_PUBLIC_REVENUECAT_IOS_API_KEY?: string;
-  };
-};
-
 type RevenueCatInitializationReason =
   | "configured"
   | "already_configured"
@@ -84,12 +78,6 @@ let purchasesModulePromise: Promise<typeof import("react-native-purchases")> | n
 
 const getNow = () => new Date().toISOString();
 
-const getProcessRevenueCatIosApiKey = (): string =>
-  (typeof process !== "undefined"
-    ? process.env?.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY
-    : undefined
-  )?.trim() ?? "";
-
 const getRuntimeRevenueCatIosApiKey = (): string => {
   const maybeApiKey = Constants.expoConfig?.extra?.revenueCatIosApiKey;
   return typeof maybeApiKey === "string" ? maybeApiKey.trim() : "";
@@ -109,7 +97,6 @@ const logRevenueCatIssue = (
     appOwnership: Constants.appOwnership ?? "unknown",
     executionEnvironment: Constants.executionEnvironment ?? "unknown",
     hasRuntimeIosApiKey: Boolean(getRuntimeRevenueCatIosApiKey()),
-    hasProcessIosApiKey: Boolean(getProcessRevenueCatIosApiKey()),
     ...details
   });
 };
@@ -131,14 +118,6 @@ const loadPurchases = async (): Promise<
   const purchasesModule = await purchasesModulePromise;
   loadedPurchases = purchasesModule.default;
   return loadedPurchases;
-};
-
-const getRevenueCatIosApiKey = (): string => {
-  const runtimeApiKey = getRuntimeRevenueCatIosApiKey();
-  if (runtimeApiKey) {
-    return runtimeApiKey;
-  }
-  return getProcessRevenueCatIosApiKey();
 };
 
 const toPlanPeriodType = (periodType?: string): PlanEntitlementPeriodType => {
@@ -349,10 +328,6 @@ const toOfferingDiagnostics = (offerings: PurchasesOfferings): Record<string, un
 
 export const initializeRevenueCat = async (): Promise<RevenueCatInitializationResult> => {
   if (!ENABLE_REVENUECAT) {
-    logRevenueCatIssue(
-      "disabled",
-      "RevenueCat is disabled. App Store archive builds must keep EXPO_PUBLIC_ENABLE_REVENUECAT=true."
-    );
     return {
       isInitialized: true,
       isConfigured: false,
@@ -394,11 +369,11 @@ export const initializeRevenueCat = async (): Promise<RevenueCatInitializationRe
     };
   }
 
-  const iosApiKey = getRevenueCatIosApiKey();
+  const iosApiKey = getRuntimeRevenueCatIosApiKey();
   if (!iosApiKey) {
     logRevenueCatIssue(
       "missing_ios_api_key",
-      "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY is missing, so App Store products cannot be loaded."
+      "The iOS SDK key is missing from Expo configuration."
     );
     return {
       isInitialized: true,

@@ -1,6 +1,7 @@
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useRewardedSupportPointAd } from "@/hooks/use-rewarded-support-point-ad";
+import { ENABLE_ADMOB } from "@/lib/constants/admob";
 import { AD_WATCH_POINT_AMOUNT, DAILY_AD_WATCH_LIMIT } from "@/lib/constants/benefits";
 import { uiColors, uiRadii, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 
@@ -16,6 +17,14 @@ export const RewardedAdPointCard = ({ todayAdWatchCount, onEarnedReward }: Props
     enabled: !reachedLimit,
     onEarnedReward
   });
+  if (!ENABLE_ADMOB) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.description}>この公開用アーカイブでは広告視聴を停止しています。</Text>
+      </View>
+    );
+  }
+
   const isAdPreparing = !reachedLimit && !rewardedAd.isReady;
   const isCtaDisabled = reachedLimit || isAdPreparing;
 

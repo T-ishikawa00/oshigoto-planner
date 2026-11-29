@@ -46,8 +46,8 @@ const getDayDiff = (targetDate: string, todayDate: string): number => {
 
 const formatDateNote = (value: string): string => {
   const parsed = toLocalDateFromISO(value);
-  const month = new Intl.DateTimeFormat("ja-JP", { month: "numeric" }).format(parsed);
-  const day = new Intl.DateTimeFormat("ja-JP", { day: "numeric" }).format(parsed);
+  const month = parsed.getMonth() + 1;
+  const day = parsed.getDate();
   const weekday = new Intl.DateTimeFormat("ja-JP", { weekday: "short" }).format(parsed);
   return `${month}月${day}日（${weekday}）`;
 };

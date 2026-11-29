@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { DevPlanControls } from "@/components/dev/DevPlanControls";
 import { CurrentPlanCard } from "@/components/settings/CurrentPlanCard";
@@ -14,7 +14,6 @@ import {
   SHOW_DEV_PLAN_CONTROLS,
   SHOW_MONETIZATION_FEATURES
 } from "@/lib/constants/release-mode";
-import { PRIVACY_POLICY_URL, TERMS_URL } from "@/lib/constants/support-links";
 import { uiColors, uiSpacing, uiTextStyles } from "@/lib/theme/tokens";
 import { usePlanStore } from "@/store/plan-store";
 import type { PlanPackageSnapshot } from "@/types/plan";
@@ -65,10 +64,6 @@ const getPurchaseButtonTitle = (
   return label;
 };
 
-const openExternalUrl = (url: string) => {
-  void Linking.openURL(url);
-};
-
 export default function PlanScreen() {
   const planState = usePlanStore((state) => state.planState);
   const { effectivePlan } = usePlanEntitlements();
@@ -111,7 +106,7 @@ export default function PlanScreen() {
   } else if (error) {
     purchaseStatusText = "購入情報の取得または処理に失敗しました。";
   } else if (!isConfigured) {
-    purchaseStatusText = "現在、購入機能を確認できません。";
+    purchaseStatusText = "この公開用アーカイブでは購入と復元を停止しています。";
   } else if (!offerings.current) {
     purchaseStatusText = "商品情報を取得できません。";
   } else if (!premiumMonthlyPackage || !premiumAnnualPackage) {
@@ -220,19 +215,7 @@ export default function PlanScreen() {
         <Text style={styles.description}>
           既存Pro購入者は、購入時と同じApple IDで復元すると権利を確認できます。
         </Text>
-        <Text style={styles.legalText}>
-          購入前に
-          <Text style={styles.link} onPress={() => openExternalUrl(TERMS_URL)}>
-            利用規約
-          </Text>
-          と
-          <Text style={styles.link} onPress={() => openExternalUrl(PRIVACY_POLICY_URL)}>
-            プライバシーポリシー
-          </Text>
-          を確認してください。
-        </Text>
         {error ? <Text style={styles.errorText}>購入状態を確認できませんでした。</Text> : null}
-        {__DEV__ && error ? <Text style={styles.errorDetail}>{error.message}</Text> : null}
       </SectionBlock>
       <PlanComparisonCard />
       {SHOW_DEV_PLAN_CONTROLS && __DEV__ ? <DevPlanControls /> : null}
@@ -285,21 +268,8 @@ const styles = StyleSheet.create({
   purchaseActions: {
     gap: uiSpacing.sm
   },
-  legalText: {
-    ...uiTextStyles.note,
-    color: uiColors.textSubtle,
-    lineHeight: 18
-  },
-  link: {
-    color: uiColors.accentDark,
-    fontWeight: "700"
-  },
   errorText: {
     ...uiTextStyles.helper,
     color: uiColors.dangerText
-  },
-  errorDetail: {
-    ...uiTextStyles.note,
-    color: uiColors.textSubtle
   }
 });

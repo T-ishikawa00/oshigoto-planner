@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "推しごと手帳",
-    "slug": "oshikatsu-manager",
-    "scheme": "oshikatsumanager",
+    "slug": "oshigoto-planner-preview",
+    "scheme": "oshigotoplanner-preview",
     "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -17,10 +17,12 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.ojip.oshikatsumanager",
+      "bundleIdentifier": "dev.oshigoto.planner.preview",
       "buildNumber": "10"
     },
-    "android": {},
+    "android": {
+      "package": "dev.oshigoto.planner.preview"
+    },
     "plugins": [
       "expo-router",
       [
